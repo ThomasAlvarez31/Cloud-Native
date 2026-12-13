@@ -10,14 +10,8 @@ import org.springframework.stereotype.Component;
 import java.time.Instant;
 import java.util.Map;
 
-/**
- * Productor de eventos de navegación (clickstream) en Apache Kafka (EP5 y Eval 3).
- * Desacoplamiento operativo: publica asíncronamente en "pedidos360.navegacion"
- * sin comprometer el rendimiento de las consultas transaccionales de productos.
- */
 @Component
 public class NavegacionPublisher {
-
     private static final Logger log = LoggerFactory.getLogger(NavegacionPublisher.class);
 
     public static final String TOPICO = "pedidos360.navegacion";

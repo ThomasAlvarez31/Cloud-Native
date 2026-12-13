@@ -13,12 +13,10 @@ import java.nio.charset.StandardCharsets;
 
 @Service
 public class EmailService {
-
     private static final Logger log = LoggerFactory.getLogger(EmailService.class);
 
     private final JavaMailSender mailSender;
 
-    /** Remitente configurado en application.yml (MAIL_FROM). */
     @Value("${pedidos360.email.from}")
     private String from;
 
@@ -26,11 +24,6 @@ public class EmailService {
         this.mailSender = mailSender;
     }
 
-    /**
-     * Envia un correo de texto plano por SMTP.
-     * Lanza IllegalArgumentException si el destino falta y
-     * org.springframework.mail.MailException si el servidor SMTP rechaza el envio.
-     */
     public void enviarCorreo(String destino, String asunto, String cuerpo) {
         validar(destino, asunto);
 
@@ -44,11 +37,6 @@ public class EmailService {
         log.info("Correo enviado a {} (asunto: {})", destino, asunto);
     }
 
-    /**
-     * Envia un correo en formato HTML (plantillas de Pedidos360).
-     * Si el SMTP no esta disponible lanza org.springframework.mail.MailException,
-     * igual que el envio de texto plano: quien lo llama decide el reintento.
-     */
     public void enviarHtml(String destino, String asunto, String contenidoHtml) {
         validar(destino, asunto);
 
@@ -66,7 +54,6 @@ public class EmailService {
         }
     }
 
-    /** Detecta si el cuerpo viene como HTML (plantilla) o como texto plano. */
     public static boolean esHtml(String cuerpo) {
         if (cuerpo == null) {
             return false;

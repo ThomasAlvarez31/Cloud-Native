@@ -11,7 +11,6 @@
       <p class="muted">Visualización de métricas en tiempo real con WebSockets (+3 Pts), Kafka Streaming, Antifraude y Administración.</p>
     </div>
 
-    <!-- Navegación de pestañas -->
     <div style="display: flex; gap: 8px;">
       <button class="btn btn-sm" [class.btn-accent]="tabActiva === 'metricas'" [class.btn-outline]="tabActiva !== 'metricas'" (click)="tabActiva = 'metricas'">
         &#128200; Métricas en Vivo
@@ -25,13 +24,10 @@
     </div>
   </div>
 
-  <!-- ================= TAB 1: MÉTRICAS EN VIVO ================= -->
   <div *ngIf="tabActiva === 'metricas'">
 
-    <!-- 3 Tarjetas de Métricas Analíticas Principales (Requerimiento Evaluación 3) -->
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem;">
 
-      <!-- Métrica 1: Volumen de Clics por minuto -->
       <div class="panel" style="border-left: 4px solid #3b82f6;">
         <span style="font-size: 0.8rem; text-transform: uppercase; color: #64748b; font-weight: 600;">Métrica 1: Clickstream / Minuto</span>
         <div style="display: flex; justify-content: space-between; align-items: baseline; margin-top: 0.5rem;">
@@ -48,7 +44,6 @@
         </p>
       </div>
 
-      <!-- Métrica 2: Usuarios Activos y Navegación en Vivo -->
       <div class="panel" style="border-left: 4px solid #10b981;">
         <span style="font-size: 0.8rem; text-transform: uppercase; color: #64748b; font-weight: 600;">Métrica 2: Clientes Conectados</span>
         <div style="display: flex; justify-content: space-between; align-items: baseline; margin-top: 0.5rem;">
@@ -65,7 +60,6 @@
         </p>
       </div>
 
-      <!-- Métrica 3: Alertas de Seguridad y Prevención Antifraude -->
       <div class="panel" style="border-left: 4px solid #ef4444;">
         <span style="font-size: 0.8rem; text-transform: uppercase; color: #64748b; font-weight: 600;">Métrica 3: Alertas de Fraude Detectadas</span>
         <div style="display: flex; justify-content: space-between; align-items: baseline; margin-top: 0.5rem;">
@@ -84,10 +78,8 @@
 
     </div>
 
-    <!-- Sección de Productos Más Vistos y Alertas en Tiempo Real -->
     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
 
-      <!-- Tabla de Productos Más Vistos (Clickstream) -->
       <section class="panel">
         <h2>&#128065; Productos Más Consultados (Clickstream Kafka)</h2>
         <p class="muted" style="font-size: 0.85rem;">Consumido en tiempo real desde el tópico <code>pedidos360.navegacion</code>.</p>
@@ -111,7 +103,6 @@
         </div>
       </section>
 
-      <!-- Alertas de Fraude y Eventos Críticos -->
       <section class="panel">
         <h2>&#128680; Alertas de Seguridad y Transacciones</h2>
         <p class="muted" style="font-size: 0.85rem;">Monitoreo de ataques automatizados y transacciones bloqueadas.</p>
@@ -135,11 +126,10 @@
     </div>
   </div>
 
-  <!-- ================= TAB 2: RABBITMQ ADMIN ================= -->
   <div *ngIf="tabActiva === 'rabbitmq'">
     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
       <section class="panel">
-        <h2>&#128007; Crear Nueva Cola RabbitMQ (EP3)</h2>
+        <h2>&#128007; Crear Nueva Cola RabbitMQ</h2>
         <p class="muted" style="font-size: 0.85rem;">Invocación REST a <code>POST /admin/rabbitmq/queues</code> con validaciones y DLQ.</p>
 
         <div style="margin-top: 1rem; display: flex; flex-direction: column; gap: 1rem;">
@@ -167,18 +157,17 @@
             <li><code>pedidos360.emails.dlq</code> (Dead Letter Queue para derivación de fallos)</li>
           </ul>
           <p style="margin-top: 1rem;">
-            <a href="http://localhost:15672" target="_blank" class="btn btn-outline btn-sm">Abrir Consola RabbitMQ (15672)</a>
+            <a [href]="rabbitUiUrl" target="_blank" class="btn btn-outline btn-sm">Abrir Consola RabbitMQ (15672)</a>
           </p>
         </div>
       </section>
     </div>
   </div>
 
-  <!-- ================= TAB 3: KAFKA ADMIN ================= -->
   <div *ngIf="tabActiva === 'kafka'">
     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
       <section class="panel">
-        <h2>&#9889; Crear Nuevo Tópico Kafka (EP5)</h2>
+        <h2>&#9889; Crear Nuevo Tópico Kafka</h2>
         <p class="muted" style="font-size: 0.85rem;">Invocación a <code>POST /admin/kafka/topics</code> mediante AdminClient de Kafka.</p>
 
         <div style="margin-top: 1rem; display: flex; flex-direction: column; gap: 1rem;">
@@ -206,7 +195,7 @@
           </ul>
           <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #e2e8f0;">
             <p><strong>Administración Gráfica de Brokers y Tópicos:</strong></p>
-            <a href="http://localhost:8088" target="_blank" class="btn btn-primary btn-sm">
+            <a [href]="kafkaUiUrl" target="_blank" class="btn btn-primary btn-sm">
               &#128187; Abrir Kafka-UI (Puerto 8088)
             </a>
           </div>

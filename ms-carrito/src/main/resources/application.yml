@@ -25,7 +25,6 @@ spring:
       enabled: true
       path: /h2-console
 
-  # Broker de mensajes (en docker-compose apunta al servicio "rabbitmq")
   rabbitmq:
     host: ${RABBITMQ_HOST:localhost}
     port: ${RABBITMQ_PORT:5672}
@@ -33,7 +32,6 @@ spring:
     password: ${RABBITMQ_PASSWORD:guest}
     listener:
       simple:
-        # ACK/NACK explícito en PagoResultadoListener (EP3)
         acknowledge-mode: manual
         default-requeue-rejected: false
         retry:
@@ -43,7 +41,6 @@ spring:
           multiplier: 2.0
           max-interval: 10000
 
-  # Broker de eventos para monitoreo (en docker-compose apunta al servicio "kafka")
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
     producer:
@@ -56,18 +53,13 @@ spring:
         jwt:
           issuer-uri: ${AZURE_ISSUER_URI:https://login.microsoftonline.com/9150f81f-b0fc-436d-998d-dcb5cf883d2e/v2.0}
 
-# Prueba local sin Azure (AUTH_BYPASS=true): no se exige JWT.
-# Por defecto false => autenticación completa con Microsoft Entra ID.
 app:
   auth:
     bypass: ${AUTH_BYPASS:false}
 
-  # ms-productos es la fuente de verdad de precios y stock.
-  # En docker-compose apunta al servicio "ms-productos".
   productos:
     url: ${PRODUCTOS_SERVICE_URL:http://localhost:8081/productos}
 
-  # Nombres centralizados de RabbitMQ (EP3).
   rabbitmq:
     exchange: ${RABBITMQ_EXCHANGE:pedidos360.exchange}
     queue-email: ${RABBITMQ_QUEUE_EMAIL:pedidos360.emails}
@@ -77,7 +69,6 @@ app:
     queue-pago-resultado-dlq: ${RABBITMQ_QUEUE_PAGO_RESULTADO_DLQ:pedidos360.pagos.resultado.dlq}
     routing-key-pago-resultado: ${RABBITMQ_ROUTING_KEY_PAGO_RESULTADO:pedidos360.pagos.resultado.routing}
 
-  # Nombres de los tópicos Kafka (EP5)
   kafka:
     topic-monitoreo: ${KAFKA_TOPIC_MONITOREO:pedidos360.monitoreo}
     topic-navegacion: ${KAFKA_TOPIC_NAVEGACION:pedidos360.navegacion}

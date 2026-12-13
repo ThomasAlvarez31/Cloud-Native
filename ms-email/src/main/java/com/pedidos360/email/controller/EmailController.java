@@ -6,15 +6,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-/**
- * Envío manual de correos (pruebas / operación).
- * El flujo normal del sistema no pasa por aquí: ms-carrito publica el evento
- * en RabbitMQ y el EmailListener lo consume y envía de forma asíncrona.
- */
 @RestController
 @RequestMapping("/emails")
 public class EmailController {
-
     private final EmailService emailService;
 
     public EmailController(EmailService emailService) {

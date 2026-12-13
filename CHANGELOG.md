@@ -1,5 +1,55 @@
 # CHANGELOG - Pedidos360
 
+## [2.0.0] - 2026-11-26
+
+### Añadido
+- `deploy/aws`: un compose por instancia (core, pagos, mensajería, frontend), script de rutas de API Gateway
+  con modo de prueba y scripts de RabbitMQ y Kafka. Guía en `docs/DESPLIEGUE.md`.
+- Workflow de CI (build y tests de cada módulo y del frontend) y `.gitattributes`.
+- Variables `WEBPAY_*` y `ANTIFRAUDE_BLOQUEO_SEGUNDOS` en `docker-compose.yml` y `.env.example`.
+
+### Cambiado
+- Limpieza general de comentarios del código.
+- README reescrito con diagrama de arquitectura; la guía de despliegue pasa a `docs/DESPLIEGUE.md`.
+- Tests de `ms-pagos` ampliados (bloqueo global y validación de Webpay).
+
+## [1.9.1] - 2026-11-25
+
+### Añadido
+- **Recomendaciones en vivo** en `ms-monitoreo`: puntaje por categoría y producto sobre los últimos 20 eventos,
+  con mayor peso para agregar al carrito y decaimiento por antigüedad. Reemplaza la lista fija anterior.
+- El catálogo consulta las recomendaciones cada 5 segundos.
+
+### Corregido
+- Error de compilación en el ordenamiento de recomendaciones (variable usada en lambda).
+- Sin sesión, las recomendaciones consideran el historial anónimo y el del usuario de demostración.
+
+## [1.9.0] - 2026-11-23
+
+### Añadido
+- **Webpay Plus real** (ambiente de integración de Transbank) en `ms-pagos`, configurable con `WEBPAY_*`.
+- Flujo de redirección en el checkout: formulario `POST` con `token_ws`, retorno por `GET` y manejo de pago anulado.
+- **Bloqueo antifraude global**: tras una alerta se rechazan todos los pagos durante
+  `ANTIFRAUDE_BLOQUEO_SEGUNDOS` (600 por defecto).
+
+### Corregido
+- `ms-carrito` no deserializaba `PagoResultadoEvent` publicado por `ms-pagos`, por lo que los pedidos quedaban
+  siempre en pendiente.
+- Se valida que la orden y el monto de Webpay correspondan al pedido que se paga.
+- El botón de prueba antifraude usa un pedido distinto en cada intento.
+
+## [1.8.0] - 2026-11-20
+
+### Añadido
+- Despliegue en AWS: cuatro instancias EC2 y dos API Gateway HTTP (backend y frontend) con rutas explícitas.
+- Imagen del frontend con `BASE_HREF` para servir la app bajo el stage `desarrollo`.
+- Enlaces del dashboard a RabbitMQ y Kafka UI configurables por entorno.
+
+### Corregido
+- Contenido mixto: el frontend servido por HTTPS llamaba al backend por HTTP.
+- Integraciones de API Gateway sin ruta de destino respondían 404.
+- Configuración de Kafka para el broker de mensajería.
+
 ## [1.7.0] - 2026-11-16 — Corrección del faltante "sin proxy" + EP3/EP5 completos
 
 ### Corregido (faltante Evaluación 2: "No usar Proxy en el backend")

@@ -9,7 +9,6 @@ import { CheckoutComponent } from './pages/checkout/checkout.component';
 import { PedidosComponent } from './pages/pedidos/pedidos.component';
 import { DashboardComponent } from './pages/dashboard/dashboard.component';
 
-// Con authBypass=false se protegen las rutas con MsalGuard
 const guards = environment.authBypass ? [] : [MsalGuard];
 
 export const routes: Routes = [

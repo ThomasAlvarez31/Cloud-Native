@@ -5,6 +5,7 @@ import com.pedidos360.pagos.model.AlertaFraude;
 import com.pedidos360.pagos.repository.AlertaFraudeRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
@@ -14,30 +15,30 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-/**
- * Servicio de Seguridad y Prevención de Fraude.
- * Regla Evaluativa: "detectar si una misma tarjeta de crédito se repite más de 3 veces
- * en un intervalo de 10 segundos, bloqueando la transacción de forma preventiva para
- * evitar robos masivos y registrando la alerta correspondiente en el sistema."
- */
 @Service
 public class AntifraudeService {
-
     private static final Logger log = LoggerFactory.getLogger(AntifraudeService.class);
 
     private final AlertaFraudeRepository alertaRepository;
 
-    // Mapa en memoria para ventana deslizante: Tarjeta Normalizada -> Lista de Instantes
+    @Value("${app.antifraude.bloqueo-segundos:600}")
+    private long bloqueoSegundos = 600;
+
+    private volatile Instant bloqueadoHasta = Instant.EPOCH;
+
     private final Map<String, List<Instant>> intentosPorTarjeta = new ConcurrentHashMap<>();
 
     public AntifraudeService(AlertaFraudeRepository alertaRepository) {
         this.alertaRepository = alertaRepository;
     }
 
-    /**
-     * Evalúa si la tarjeta presenta comportamiento sospechoso (más de 3 intentos en 10 seg).
-     * @throws TransaccionFraudeException si se detecta fraude masivo.
-     */
+    public void verificarBloqueo() {
+        if (Instant.now().isBefore(bloqueadoHasta)) {
+            throw new TransaccionFraudeException(
+                    "Pagos bloqueados temporalmente por alerta antifraude. Intenta en unos minutos.", null);
+        }
+    }
+
     public void verificarTransaccion(String numeroTarjeta, String usuarioId, Long pedidoId, Double monto) {
         if (numeroTarjeta == null || numeroTarjeta.isBlank()) {
             return;
@@ -55,7 +56,6 @@ public class AntifraudeService {
             if (lista == null) {
                 lista = new CopyOnWriteArrayList<>();
             }
-            // Eliminar intentos fuera de la ventana de 10 segundos
             lista.removeIf(ts -> ts.isBefore(ventanaLimite));
             lista.add(ahora);
             return lista;
@@ -63,7 +63,6 @@ public class AntifraudeService {
 
         int cantidadIntentos = intentos.size();
 
-        // Si la tarjeta se repite más de 3 veces en 10 segundos (es decir, a partir del 4to intento)
         if (cantidadIntentos > 3) {
             String enmascarada = enmascararTarjeta(normalizada);
             String motivo = String.format(
@@ -81,7 +80,8 @@ public class AntifraudeService {
             );
             alertaRepository.save(alerta);
 
-            log.warn("🚨 [ANTIFRAUDE ACTIVADO] {}", motivo);
+            bloqueadoHasta = Instant.now().plusSeconds(bloqueoSegundos);
+            log.warn("Antifraude activado, pagos bloqueados {} s: {}", bloqueoSegundos, motivo);
 
             throw new TransaccionFraudeException(motivo, alerta);
         }

@@ -22,7 +22,6 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class PagoServiceTest {
-
     private static final String USUARIO = "usuario-1";
 
     @Mock
@@ -131,5 +130,45 @@ class PagoServiceTest {
         when(pagoRepository.findByPedidoId(99L)).thenReturn(Optional.empty());
 
         assertThrows(NoSuchElementException.class, () -> pagoService.obtenerPorPedido(99L));
+    }
+
+    @Test
+    void registrar_conWebpayExigeToken() {
+        when(pagoRepository.existsByPedidoId(7L)).thenReturn(false);
+
+        SolicitudPago sinToken = new SolicitudPago(7L, USUARIO, 1000.0, "WEBPAY", false);
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
+                () -> pagoService.registrar(sinToken));
+
+        assertTrue(error.getMessage().contains("token"));
+        verify(pagoRepository, never()).save(any());
+    }
+
+    @Test
+    void registrar_conWebpayRechazaUnaTransaccionDeOtroPedido() {
+        when(pagoRepository.existsByPedidoId(8L)).thenReturn(false);
+        when(webpayService.confirmarTransaccion("tok"))
+                .thenReturn(new WebpayService.WebpayCommitResult("tok", "AUTHORIZED", 1000.0, "OC99Tabc", "123"));
+
+        SolicitudPago solicitud = new SolicitudPago(8L, USUARIO, 1000.0, "WEBPAY", false,
+                null, null, null, null, "tok", null);
+
+        assertThrows(IllegalStateException.class, () -> pagoService.registrar(solicitud));
+        verify(pagoRepository, never()).save(any());
+    }
+
+    @Test
+    void registrar_conWebpayAprobadoGuardaElCodigoDeAutorizacion() {
+        when(pagoRepository.existsByPedidoId(9L)).thenReturn(false);
+        when(pagoRepository.save(any(Pago.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(webpayService.confirmarTransaccion("tok"))
+                .thenReturn(new WebpayService.WebpayCommitResult("tok", "AUTHORIZED", 1000.0, "OC9Tabc", "654321"));
+
+        SolicitudPago solicitud = new SolicitudPago(9L, USUARIO, 1000.0, "WEBPAY", false,
+                null, null, null, null, "tok", null);
+        Pago pago = pagoService.registrar(solicitud);
+
+        assertEquals(EstadoPago.APROBADO, pago.getEstado());
+        assertTrue(pago.getMotivo().contains("654321"));
     }
 }

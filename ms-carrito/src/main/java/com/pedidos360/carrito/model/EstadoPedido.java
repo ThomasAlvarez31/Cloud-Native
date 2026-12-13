@@ -2,14 +2,6 @@ package com.pedidos360.carrito.model;
 
 import java.util.Arrays;
 
-/**
- * Estados del ciclo de vida de un pedido.
- *
- * PENDIENTE_PAGO  -> recien creado en el checkout, esperando el pago simulado.
- * CONFIRMADO      -> pago aprobado (equivale a "Pagado").
- * EN_PREPARACION / ENVIADO / ENTREGADO -> seguimiento logistico.
- * CANCELADO       -> pedido anulado (pago rechazado u otra anulacion).
- */
 public enum EstadoPedido {
     PENDIENTE_PAGO,
     CONFIRMADO,
@@ -18,10 +10,6 @@ public enum EstadoPedido {
     ENTREGADO,
     CANCELADO;
 
-    /**
-     * Convierte el valor enviado por el frontend (enum o etiqueta legible)
-     * en EstadoPedido. Lanza IllegalArgumentException si no es valido.
-     */
     public static EstadoPedido desde(String valor) {
         if (valor == null || valor.isBlank()) {
             throw new IllegalArgumentException("Debe indicar el estado del pedido");

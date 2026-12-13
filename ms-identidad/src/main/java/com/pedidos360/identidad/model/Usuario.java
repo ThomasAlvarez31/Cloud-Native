@@ -11,21 +11,13 @@ import jakarta.persistence.Table;
 
 import java.time.LocalDateTime;
 
-/**
- * Perfil de usuario de la aplicación Pedidos360.
- * El login/autenticación real lo realiza Azure AD (IDaaS) vía MSAL;
- * esta entidad guarda los datos de negocio asociados a cada usuario autenticado,
- * identificado por el "oid" (object id) que viene dentro del JWT.
- */
 @Entity
 @Table(name = "usuarios")
 public class Usuario {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // "oid" (object id) del claim del token JWT emitido por Azure AD. Identificador único e inmutable del usuario.
     @Column(name = "azure_oid", nullable = false, unique = true)
     private String azureOid;
 

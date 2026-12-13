@@ -2,12 +2,9 @@ package com.pedidos360.monitoreo.analytics.model;
 
 import java.time.Instant;
 
-/**
- * Evento de interacción del usuario (clickstream) capturado por Kafka.
- */
 public record EventoNavegacion(
         String usuarioId,
-        String tipoEvento, // VER_PRODUCTO, BUSQUEDA, AGREGAR_CARRITO, APLICAR_CUPON
+        String tipoEvento,
         Long productoId,
         String nombreProducto,
         String categoria,

@@ -9,16 +9,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-/**
- * API de monitoreo: consulta de los eventos de negocio vistos por Kafka.
- *
- *  GET /monitoreo/eventos?tipo=PAGO_APROBADO  -> ultimos eventos (mas reciente primero)
- *  GET /monitoreo/estadisticas                -> totales y contadores por tipo
- */
 @RestController
 @RequestMapping("/monitoreo")
 public class MonitoreoController {
-
     private final EventoStore store;
 
     public MonitoreoController(EventoStore store) {

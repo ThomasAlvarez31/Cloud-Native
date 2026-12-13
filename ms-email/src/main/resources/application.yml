@@ -5,7 +5,6 @@ spring:
   application:
     name: ms-email
 
-  # Credenciales SMTP: SIEMPRE por variables de entorno, nunca en el repositorio.
   mail:
     host: ${MAIL_HOST:smtp.gmail.com}
     port: ${MAIL_PORT:587}
@@ -19,7 +18,6 @@ spring:
             enable: true
             required: true
 
-  # Broker de mensajes RabbitMQ
   rabbitmq:
     host: ${RABBITMQ_HOST:localhost}
     port: ${RABBITMQ_PORT:5672}
@@ -27,7 +25,7 @@ spring:
     password: ${RABBITMQ_PASSWORD:guest}
     listener:
       simple:
-        acknowledge-mode: manual # Confirmación de ACK manual/explícita (EP3)
+        acknowledge-mode: manual
         default-requeue-rejected: false
         retry:
           enabled: true
@@ -42,7 +40,6 @@ spring:
         jwt:
           issuer-uri: ${AZURE_ISSUER_URI:https://login.microsoftonline.com/9150f81f-b0fc-436d-998d-dcb5cf883d2e/v2.0}
 
-# Configuración centralizada de RabbitMQ (EP3)
 app:
   auth:
     bypass: ${AUTH_BYPASS:false}

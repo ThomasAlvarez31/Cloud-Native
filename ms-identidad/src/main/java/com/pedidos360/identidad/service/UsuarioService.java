@@ -11,7 +11,6 @@ import java.util.NoSuchElementException;
 
 @Service
 public class UsuarioService {
-
     private final UsuarioRepository usuarioRepository;
 
     @Autowired
@@ -19,10 +18,6 @@ public class UsuarioService {
         this.usuarioRepository = usuarioRepository;
     }
 
-    /**
-     * Busca el perfil asociado al oid del token de Azure AD. Si es la primera vez
-     * que este usuario llama al backend, se crea automáticamente su perfil (auto-provisioning).
-     */
     public Usuario obtenerOCrearPorOid(String azureOid, String nombre, String email) {
         return usuarioRepository.findByAzureOid(azureOid)
                 .orElseGet(() -> usuarioRepository.save(new Usuario(azureOid, nombre, email)));

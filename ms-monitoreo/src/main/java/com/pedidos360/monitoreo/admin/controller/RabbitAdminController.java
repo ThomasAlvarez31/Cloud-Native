@@ -11,13 +11,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 
-/**
- * Controlador REST para la administración de RabbitMQ (EP3).
- * Rutas estandarizadas: /admin/rabbitmq/* y atajos REST /queues, /exchanges, /bindings.
- */
 @RestController
 public class RabbitAdminController {
-
     private final RabbitAdminService rabbitAdminService;
 
     public RabbitAdminController(RabbitAdminService rabbitAdminService) {

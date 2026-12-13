@@ -13,13 +13,9 @@ import jakarta.persistence.UniqueConstraint;
 import java.time.Instant;
 import java.util.UUID;
 
-/**
- * Registro de pago gestionado en ms-pagos.
- */
 @Entity
 @Table(name = "pagos", uniqueConstraints = @UniqueConstraint(columnNames = "pedidoId"))
 public class Pago {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -41,7 +37,6 @@ public class Pago {
     @Column(nullable = false)
     private EstadoPago estado;
 
-    /** Motivo del rechazo o detalle del resultado. */
     private String motivo;
 
     private String tarjetaEnmascarada;

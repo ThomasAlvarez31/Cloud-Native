@@ -40,7 +40,6 @@ export interface Recomendacion {
   providedIn: 'root'
 })
 export class MonitoreoService {
-
   private readonly baseUrl = environment.apiMonitoreoUrl;
   private readonly wsUrl = environment.apiWsUrl;
 
@@ -49,9 +48,6 @@ export class MonitoreoService {
 
   constructor(private http: HttpClient) {}
 
-  /**
-   * Conecta al stream WebSocket en tiempo real de métricas analíticas.
-   */
   conectarWebSocket(): Observable<MetricasEnVivo> {
     if (this.socket && this.socket.readyState === WebSocket.OPEN) {
       return this.metricasSubject.asObservable();
@@ -105,7 +101,6 @@ export class MonitoreoService {
     return this.http.get<Recomendacion[]>(`${this.baseUrl}/analytics/recomendaciones`, { params });
   }
 
-  // --- RabbitMQ Admin API (EP3) ---
   obtenerEstadoRabbit(): Observable<any> {
     return this.http.get<any>(`${this.baseUrl}/admin/rabbitmq/estado`);
   }
@@ -118,7 +113,6 @@ export class MonitoreoService {
     return this.http.delete<any>(`${this.baseUrl}/admin/rabbitmq/queues/${nombre}`);
   }
 
-  // --- Kafka Admin API (EP5) ---
   listarTopicosKafka(): Observable<any[]> {
     return this.http.get<any[]>(`${this.baseUrl}/admin/kafka/topics`);
   }

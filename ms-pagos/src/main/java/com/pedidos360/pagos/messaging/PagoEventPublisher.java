@@ -16,17 +16,8 @@ import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * Publica los eventos de ms-pagos hacia el resto del sistema:
- *
- *  - RabbitMQ (exchange directo / routing key): resultado del pago para que
- *    ms-carrito actualice el pedido. Reemplaza la llamada HTTP de vuelta, por
- *    lo que el backend queda SIN PROXY.
- *  - Kafka (pedidos360.alertas): alertas de fraude para el panel de monitoreo.
- */
 @Component
 public class PagoEventPublisher {
-
     private static final Logger log = LoggerFactory.getLogger(PagoEventPublisher.class);
 
     private final RabbitTemplate rabbitTemplate;
@@ -50,11 +41,6 @@ public class PagoEventPublisher {
         this.objectMapper = objectMapper;
     }
 
-    /**
-     * Publica el resultado del pago en RabbitMQ. Si el broker no está
-     * disponible solo se registra el error: el pago ya quedó persistido y la
-     * respuesta al usuario no depende de la notificación.
-     */
     public void publicarResultadoPago(PagoResultadoEvent evento) {
         try {
             rabbitTemplate.convertAndSend(exchangeName, routingKeyPagoResultado, evento);
@@ -66,9 +52,6 @@ public class PagoEventPublisher {
         }
     }
 
-    /**
-     * Publica la alerta antifraude en el tópico Kafka de alertas.
-     */
     public void publicarAlertaFraude(AlertaFraude alerta) {
         Map<String, Object> evento = new LinkedHashMap<>();
         evento.put("tipo", "ALERTA_FRAUDE");

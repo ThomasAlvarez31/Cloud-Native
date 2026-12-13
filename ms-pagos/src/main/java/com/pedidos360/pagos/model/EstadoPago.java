@@ -1,8 +1,5 @@
 package com.pedidos360.pagos.model;
 
-/**
- * Resultado del pago gestionado por ms-pagos.
- */
 public enum EstadoPago {
     APROBADO("Aprobado"),
     RECHAZADO("Rechazado"),

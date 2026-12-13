@@ -6,7 +6,6 @@ import { Producto } from '../models/producto.model';
 
 @Injectable({ providedIn: 'root' })
 export class ProductoService {
-
   private readonly baseUrl = environment.apiProductosUrl;
 
   constructor(private http: HttpClient) {}
@@ -19,7 +18,6 @@ export class ProductoService {
     return this.http.get<Producto>(`${this.baseUrl}/${id}`);
   }
 
-  /** Busqueda del catalogo: nombre, categoria o ambos. */
   buscar(nombre?: string | null, categoria?: string | null): Observable<Producto[]> {
     let params = new HttpParams();
     if (nombre && nombre.trim()) {

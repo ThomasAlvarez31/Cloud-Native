@@ -5,7 +5,6 @@ spring:
   application:
     name: ms-monitoreo
 
-  # Broker de eventos Kafka (KRaft / Brokers)
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
     consumer:
@@ -17,7 +16,6 @@ spring:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.apache.kafka.common.serialization.StringSerializer
 
-  # Broker de mensajería RabbitMQ para administración (EP3)
   rabbitmq:
     host: ${RABBITMQ_HOST:localhost}
     port: ${RABBITMQ_PORT:5672}
@@ -34,15 +32,12 @@ app:
   auth:
     bypass: ${AUTH_BYPASS:false}
 
-  # Amazon DynamoDB (NoSQL, +2 puntos): DynamoDB Local en docker-compose.
-  # DYNAMODB_ENABLED=false fuerza el respaldo en memoria.
   dynamodb:
     enabled: ${DYNAMODB_ENABLED:true}
     endpoint: ${DYNAMODB_ENDPOINT:http://localhost:8000}
     region: ${AWS_REGION:us-east-1}
     table: ${DYNAMODB_TABLE:pedidos360_navegacion}
 
-  # Nombres de los tópicos Kafka (EP5)
   kafka:
     topic-monitoreo: ${KAFKA_TOPIC_MONITOREO:pedidos360.monitoreo}
     topic-navegacion: ${KAFKA_TOPIC_NAVEGACION:pedidos360.navegacion}

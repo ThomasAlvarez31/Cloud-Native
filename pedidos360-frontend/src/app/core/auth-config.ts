@@ -11,10 +11,6 @@ import {
 } from '@azure/msal-angular';
 import { environment } from '../../environments/environment';
 
-/**
- * Instancia de MSAL configurada con los datos del registro de la app en Azure Entra ID.
- * Equivalente Angular del AuthConfig.js / msalConfig del proyecto de ejemplo del profesor.
- */
 export function MSALInstanceFactory(): IPublicClientApplication {
   return new PublicClientApplication({
     auth: {
@@ -37,9 +33,6 @@ export function MSALInstanceFactory(): IPublicClientApplication {
   });
 }
 
-/**
- * Scopes solicitados al hacer login básico (perfil de Microsoft).
- */
 export function MSALGuardConfigFactory(): MsalGuardConfiguration {
   return {
     interactionType: InteractionType.Redirect,
@@ -49,11 +42,6 @@ export function MSALGuardConfigFactory(): MsalGuardConfiguration {
   };
 }
 
-/**
- * Mapa de recursos protegidos: para cada URL de backend, qué scope se debe
- * adjuntar como Bearer token. El MsalInterceptor usa esto automáticamente
- * en cada llamada HTTP que coincida con alguna de estas URLs.
- */
 export function MSALInterceptorConfigFactory(): MsalInterceptorConfiguration {
   const protectedResourceMap = new Map<string, Array<string>>();
 

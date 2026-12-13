@@ -24,11 +24,6 @@ interface TarjetaDemo {
   cvv: string;
 }
 
-/**
- * Checkout directo sin proxy en el backend:
- *   1) POST /carrito/checkout     -> ms-carrito (crea el pedido PENDIENTE_PAGO)
- *   2) POST /pagos/procesar       -> ms-pagos DIRECTO (evalúa antifraude y procesa el pago)
- */
 @Component({
   selector: 'app-checkout',
   standalone: true,
@@ -36,7 +31,6 @@ interface TarjetaDemo {
   templateUrl: './checkout.component.html'
 })
 export class CheckoutComponent implements OnInit {
-
   carrito: Carrito | null = null;
   cargando = true;
   error: string | null = null;
@@ -54,8 +48,8 @@ export class CheckoutComponent implements OnInit {
   readonly etiquetas = ETIQUETAS_METODO_PAGO;
   readonly imagenDefecto = IMAGEN_POR_DEFECTO;
 
-  // Webpay Plus simulation (+5 puntos)
   webpayToken: string | null = null;
+  private correoGuardado: string | undefined;
 
   constructor(
     private carritoService: CarritoService,
@@ -66,6 +60,7 @@ export class CheckoutComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.revisarRetornoWebpay();
     this.carritoService.obtenerCarrito().subscribe({
       next: (carrito) => {
         this.carrito = carrito;
@@ -158,19 +153,78 @@ export class CheckoutComponent implements OnInit {
     });
   }
 
-  /**
-   * Correo del cliente autenticado (MSAL). Si no hay sesión se deja indefinido
-   * y ms-carrito usa el identificador del pedido como respaldo.
-   */
+  private irAWebpay(pedidoId: number, monto: number): void {
+    this.procesando = true;
+    this.pagoService.iniciarWebpay(pedidoId, monto).subscribe({
+      next: (res) => {
+        sessionStorage.setItem('webpay', JSON.stringify({ pedido: this.pedido, email: this.correoCliente() }));
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = res.url;
+        const campo = document.createElement('input');
+        campo.type = 'hidden';
+        campo.name = 'token_ws';
+        campo.value = res.token;
+        form.appendChild(campo);
+        document.body.appendChild(form);
+        form.submit();
+      },
+      error: (err) => {
+        this.procesando = false;
+        this.resultado = 'fallo';
+        this.errorPago = mensajeDeError(err, 'No se pudo iniciar el pago con Webpay.');
+        this.toastService.error(this.errorPago);
+      }
+    });
+  }
+
+  private revisarRetornoWebpay(): void {
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get('token_ws');
+    const anulado = params.has('TBK_TOKEN') || params.has('TBK_ORDEN_COMPRA');
+    if (!token && !anulado) {
+      return;
+    }
+    window.history.replaceState({}, '', window.location.pathname);
+
+    let guardado: { pedido: Pedido | null; email?: string } | null = null;
+    try {
+      guardado = JSON.parse(sessionStorage.getItem('webpay') ?? 'null');
+      sessionStorage.removeItem('webpay');
+    } catch {
+      guardado = null;
+    }
+    if (!guardado?.pedido) {
+      this.resultado = 'fallo';
+      this.errorPago = 'No se encontró el pedido asociado al pago de Webpay.';
+      return;
+    }
+
+    this.pedido = guardado.pedido;
+    this.correoGuardado = guardado.email;
+    this.metodoPago = 'WEBPAY';
+
+    if (anulado || !token) {
+      this.resultado = 'rechazado';
+      this.errorPago = 'El pago en Webpay fue anulado o expiró.';
+      this.toastService.error(this.errorPago);
+      return;
+    }
+
+    this.webpayToken = token;
+    this.procesarPagoDirecto(this.pedido.id, this.pedido.total);
+  }
+
   private correoCliente(): string | undefined {
     const cuenta = this.msalService.instance.getActiveAccount();
     return cuenta?.username && cuenta.username.includes('@') ? cuenta.username : undefined;
   }
 
-  /**
-   * Invoca DIRECTAMENTE a ms-pagos (puerto 8085), SIN PROXY EN EL BACKEND.
-   */
   private procesarPagoDirecto(pedidoId: number, monto: number): void {
+    if (this.metodoPago === 'WEBPAY' && !this.webpayToken) {
+      this.irAWebpay(pedidoId, monto);
+      return;
+    }
     this.procesando = true;
 
     const solicitud: SolicitudPago = {
@@ -179,13 +233,14 @@ export class CheckoutComponent implements OnInit {
       monto,
       metodoPago: this.metodoPago,
       simularRechazo: this.simularRechazo,
-      numeroTarjeta: this.tarjeta.numero,
-      titular: this.tarjeta.titular,
-      vencimiento: this.tarjeta.vencimiento,
-      cvv: this.tarjeta.cvv,
+      numeroTarjeta: this.esTarjeta ? this.tarjeta.numero : undefined,
+      titular: this.esTarjeta ? this.tarjeta.titular : undefined,
+      vencimiento: this.esTarjeta ? this.tarjeta.vencimiento : undefined,
+      cvv: this.esTarjeta ? this.tarjeta.cvv : undefined,
       tokenWebpay: this.webpayToken || undefined,
-      emailCliente: this.correoCliente()
+      emailCliente: this.correoCliente() || this.correoGuardado
     };
+    this.webpayToken = null;
 
     this.pagoService.procesarPago(solicitud).subscribe({
       next: (res) => {
@@ -219,19 +274,15 @@ export class CheckoutComponent implements OnInit {
     });
   }
 
-  /**
-   * Prueba en vivo de la regla Antifraude (>3 intentos con la misma tarjeta en 10s)
-   */
   probarAtaqueAntifraude(): void {
     this.toastService.info('Disparando 4 solicitudes simultáneas para probar regla antifraude...');
     const tarjetaPrueba = '4111 2222 3333 4444';
     this.tarjeta.numero = tarjetaPrueba;
 
-    // Disparar 4 intentos en rápido intervalo
     for (let i = 1; i <= 4; i++) {
       setTimeout(() => {
         this.pagoService.procesarPago({
-          pedidoId: 9000 + i,
+          pedidoId: Date.now() + i,
           usuarioId: 'tester-fraude',
           monto: 50000,
           metodoPago: 'TARJETA_CREDITO',

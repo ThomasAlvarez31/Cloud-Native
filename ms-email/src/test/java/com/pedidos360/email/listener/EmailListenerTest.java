@@ -16,13 +16,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
-/**
- * Verifica la confirmación manual (ACK/NACK) del consumidor de correos (EP3):
- * - Procesamiento correcto -> basicAck.
- * - Error -> basicNack(requeue=false) para derivar el mensaje a la DLQ.
- */
 class EmailListenerTest {
-
     private static final long DELIVERY_TAG = 42L;
 
     private EmailService emailService;

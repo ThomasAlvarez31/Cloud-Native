@@ -12,7 +12,6 @@ services:
       - ./rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
     restart: unless-stopped
 
-  # Broker de Apache Kafka en modo KRaft (sin ZooKeeper)
   kafka:
     image: apache/kafka:3.9.0
     container_name: kafka
@@ -34,7 +33,6 @@ services:
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
     restart: unless-stopped
 
-  # Consola de administración visual Kafka-UI (EP5 - Requerimiento explícito)
   kafka-ui:
     image: provectuslabs/kafka-ui:latest
     container_name: kafka-ui
@@ -47,7 +45,6 @@ services:
       - kafka
     restart: unless-stopped
 
-  # DynamoDB Local para almacenamiento NoSQL en la nube (+2 puntos extra)
   dynamodb-local:
     image: amazon/dynamodb-local:latest
     container_name: dynamodb-local
@@ -122,7 +119,6 @@ services:
       - rabbitmq
     restart: unless-stopped
 
-  # Microservicio de Pagos y Antifraude (Desacoplado, puerto directo 8085, NO PROXY)
   ms-pagos:
     build: ./ms-pagos
     container_name: ms-pagos
@@ -132,12 +128,14 @@ services:
       AZURE_ISSUER_URI: https://login.microsoftonline.com/9150f81f-b0fc-436d-998d-dcb5cf883d2e/v2.0
       AUTH_BYPASS: ${AUTH_BYPASS:-false}
       DB_URL: jdbc:h2:file:/data/pedidos360_pagos
-      # Publica el resultado del pago en RabbitMQ (sin llamadas HTTP a ms-carrito)
       RABBITMQ_HOST: rabbitmq
       RABBITMQ_USERNAME: guest
       RABBITMQ_PASSWORD: guest
-      # Publica las alertas antifraude en el tópico Kafka pedidos360.alertas
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      WEBPAY_BASE_URL: ${WEBPAY_BASE_URL:-https://webpay3gint.transbank.cl}
+      WEBPAY_COMMERCE_CODE: ${WEBPAY_COMMERCE_CODE:-597055555532}
+      WEBPAY_API_KEY: ${WEBPAY_API_KEY:-579B532A7440BB0C9079DED94D31EA1615BACEB56610332264630D42D0A36B1C}
+      ANTIFRAUDE_BLOQUEO_SEGUNDOS: ${ANTIFRAUDE_BLOQUEO_SEGUNDOS:-600}
     volumes:
       - pagos-data:/data
     depends_on:
@@ -145,7 +143,6 @@ services:
       - kafka
     restart: unless-stopped
 
-  # Microservicio de Monitoreo, Analítica, WebSockets y Administrador de RabbitMQ y Kafka
   ms-monitoreo:
     build: ./ms-monitoreo
     container_name: ms-monitoreo

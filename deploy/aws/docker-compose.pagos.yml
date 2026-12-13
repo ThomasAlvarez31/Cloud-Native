@@ -1,0 +1,46 @@
+x-comun: &comun
+  AZURE_ISSUER_URI: ${AZURE_ISSUER_URI}
+  AUTH_BYPASS: ${AUTH_BYPASS:-false}
+  RABBITMQ_HOST: ${MENSAJERIA_HOST}
+  KAFKA_BOOTSTRAP_SERVERS: ${MENSAJERIA_HOST}:9092
+
+services:
+  ms-pagos:
+    build: ../../ms-pagos
+    container_name: ms-pagos
+    ports:
+      - "8085:8085"
+    environment:
+      <<: *comun
+      DB_URL: jdbc:h2:file:/data/pedidos360_pagos
+      ANTIFRAUDE_BLOQUEO_SEGUNDOS: ${ANTIFRAUDE_BLOQUEO_SEGUNDOS:-600}
+    volumes:
+      - pagos-data:/data
+    restart: unless-stopped
+
+  ms-monitoreo:
+    build: ../../ms-monitoreo
+    container_name: ms-monitoreo
+    ports:
+      - "8086:8086"
+    environment:
+      <<: *comun
+      DYNAMODB_ENDPOINT: http://${MENSAJERIA_HOST}:8000
+    restart: unless-stopped
+
+  ms-email:
+    build: ../../ms-email
+    container_name: ms-email
+    ports:
+      - "8084:8084"
+    environment:
+      <<: *comun
+      MAIL_HOST: smtp.gmail.com
+      MAIL_PORT: "587"
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-no-reply@pedidos360.cl}
+    restart: unless-stopped
+
+volumes:
+  pagos-data:

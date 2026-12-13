@@ -1,6 +1,5 @@
 <div class="page-space">
 
-  <!-- ============ RESULTADOS ============ -->
   <ng-container *ngIf="resultado === 'aprobado'">
     <div class="resultado-estado ok">
       <div class="resultado-icono" aria-hidden="true">&#10003;</div>
@@ -62,12 +61,11 @@
     </div>
   </ng-container>
 
-  <!-- ============ FORMULARIO DE CHECKOUT ============ -->
   <div *ngIf="!resultado">
     <div class="seccion-cabecera">
       <div>
         <h1>Checkout</h1>
-        <p class="muted">Pago directo a microservicio de pagos (sin proxy en backend).</p>
+        <p class="muted">Revisa tu pedido y elige un método de pago.</p>
       </div>
       <a routerLink="/carrito" class="btn btn-outline btn-sm">Volver al carrito</a>
     </div>
@@ -101,7 +99,6 @@
             </button>
           </div>
 
-          <!-- Formulario de tarjeta -->
           <div class="form-grid" *ngIf="esTarjeta">
             <div class="campo">
               <label for="numero">Número de tarjeta</label>
@@ -129,22 +126,19 @@
             </div>
           </div>
 
-          <!-- Webpay Plus (+5 puntos extra) -->
           <div class="demo-info" *ngIf="metodoPago === 'WEBPAY'">
-            <strong>Webpay Plus Integrado (+5 puntos extra).</strong>
-            Al confirmar, se generará la transacción simulada de Webpay Plus con token seguro de Transbank.
+            <strong>Webpay Plus (ambiente de integración de Transbank).</strong>
+            Al confirmar serás redirigido a Webpay para pagar con una tarjeta de prueba.
           </div>
 
-          <!-- Transferencia -->
           <div class="demo-info" *ngIf="metodoPago === 'TRANSFERENCIA'">
             <strong>Transferencia bancaria.</strong>
             Confirmación directa vía pasarela bancaria interna.
           </div>
 
-          <!-- Panel de Demostración y Pruebas Antifraude -->
           <div style="background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 8px; padding: 1rem; margin-top: 1.5rem;">
             <div style="font-weight: 600; margin-bottom: 0.5rem; color: #1e293b;">
-              Panel de Evaluación: Reglas y Seguridad
+              Panel de pruebas
             </div>
 
             <div class="demo-toggle" style="margin-bottom: 0.75rem;">

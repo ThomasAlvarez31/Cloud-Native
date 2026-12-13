@@ -70,7 +70,6 @@
             *ngIf="terminoBusqueda || categoriaSeleccionada">Limpiar filtros</button>
   </div>
 
-  <!-- Sección de Recomendaciones Hiperpersonalizadas (Evaluación 3) -->
   <section *ngIf="recomendaciones.length > 0" style="margin-top: 3.5rem; padding-top: 2rem; border-top: 1px solid #e2e8f0;">
     <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 1.25rem;">
       <div>
@@ -104,7 +103,6 @@
     </div>
   </section>
 
-  <!-- Detalle del producto: GET /productos/{id} también publica VER_PRODUCTO en Kafka -->
   <div *ngIf="detalle" class="panel"
        style="position: fixed; inset: 0; margin: auto; max-width: 520px; height: fit-content; z-index: 60; padding: 1.5rem;">
     <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem;">

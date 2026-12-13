@@ -1,8 +1,5 @@
 package com.pedidos360.pagos.model;
 
-/**
- * Métodos de pago aceptados por Pedidos360.
- */
 public enum MetodoPago {
     TARJETA_CREDITO("Tarjeta de crédito"),
     TARJETA_DEBITO("Tarjeta de débito"),

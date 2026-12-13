@@ -15,17 +15,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.NoSuchElementException;
 
-/**
- * Lógica de negocio de ms-pagos.
- *
- * El microservicio es autónomo: recibe la solicitud DIRECTAMENTE del frontend,
- * decide el resultado, lo persiste y publica el evento en RabbitMQ para que
- * ms-carrito actualice el pedido. No existe ninguna llamada HTTP entre
- * microservicios (sin proxy en el backend).
- */
 @Service
 public class PagoService {
-
     private static final Logger log = LoggerFactory.getLogger(PagoService.class);
 
     private final PagoRepository pagoRepository;
@@ -63,8 +54,8 @@ public class PagoService {
         String tarjetaLimpia = solicitud.numeroTarjetaLimpio();
         String enmascarada = AntifraudeService.enmascararTarjeta(tarjetaLimpia);
 
-        // --- Verificación de Antifraude (>3 veces en 10 seg) ---
         try {
+            antifraudeService.verificarBloqueo();
             if (tarjetaLimpia != null && !tarjetaLimpia.isBlank()) {
                 antifraudeService.verificarTransaccion(
                         tarjetaLimpia,
@@ -92,12 +83,20 @@ public class PagoService {
             throw e;
         }
 
-        // --- Procesamiento de Pago ---
         EstadoPago estado;
         String motivo = null;
 
-        if (metodoPago == MetodoPago.WEBPAY && solicitud.tokenWebpay() != null) {
+        if (metodoPago == MetodoPago.WEBPAY) {
+            if (solicitud.tokenWebpay() == null || solicitud.tokenWebpay().isBlank()) {
+                throw new IllegalArgumentException("Falta el token de Webpay");
+            }
             var webpayResult = webpayService.confirmarTransaccion(solicitud.tokenWebpay());
+            boolean coincide = webpayResult.buyOrder() != null
+                    && webpayResult.buyOrder().startsWith("OC" + solicitud.pedidoId() + "T")
+                    && Math.round(webpayResult.amount()) == Math.round(solicitud.monto());
+            if (!coincide) {
+                throw new IllegalStateException("La transacción Webpay no corresponde a este pedido");
+            }
             estado = "AUTHORIZED".equals(webpayResult.status()) ? EstadoPago.APROBADO : EstadoPago.RECHAZADO;
             motivo = estado == EstadoPago.APROBADO
                     ? "Aprobado por Webpay Plus (Código: " + webpayResult.authorizationCode() + ")"
@@ -126,9 +125,6 @@ public class PagoService {
         return guardado;
     }
 
-    /**
-     * Publica el resultado como evento RabbitMQ (ms-carrito lo consume).
-     */
     private void publicarResultado(SolicitudPago solicitud, MetodoPago metodoPago,
                                    EstadoPago estado, String motivo) {
         eventPublisher.publicarResultadoPago(PagoResultadoEvent.desde(

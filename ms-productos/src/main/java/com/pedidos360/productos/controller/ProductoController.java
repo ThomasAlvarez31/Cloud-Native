@@ -13,7 +13,6 @@ import java.util.NoSuchElementException;
 @RestController
 @RequestMapping("/productos")
 public class ProductoController {
-
     private final ProductoService productoService;
     private final NavegacionPublisher navegacionPublisher;
 
@@ -22,9 +21,6 @@ public class ProductoController {
         this.navegacionPublisher = navegacionPublisher;
     }
 
-    /**
-     * Listado del catálogo con filtros combinados opcionales.
-     */
     @GetMapping
     public ResponseEntity<List<Producto>> listar(
             @RequestParam(required = false) String categoria,
@@ -32,15 +28,11 @@ public class ProductoController {
         return ResponseEntity.ok(productoService.buscar(nombre, categoria));
     }
 
-    /** Categorías distintas existentes en el catálogo. */
     @GetMapping("/categorias")
     public ResponseEntity<List<String>> categorias() {
         return ResponseEntity.ok(productoService.listarCategorias());
     }
 
-    /**
-     * Obtiene el detalle de un producto y emite asíncronamente el evento de clickstream a Kafka.
-     */
     @GetMapping("/{id}")
     public ResponseEntity<Producto> obtener(@PathVariable Long id,
                                             @RequestHeader(value = "X-Usuario-Id", required = false) String usuarioId) {

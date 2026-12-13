@@ -4,7 +4,6 @@ import com.pedidos360.identidad.model.RolUsuario;
 import com.pedidos360.identidad.model.Usuario;
 
 public class UsuarioDTO {
-
     private Long id;
     private String nombre;
     private String email;

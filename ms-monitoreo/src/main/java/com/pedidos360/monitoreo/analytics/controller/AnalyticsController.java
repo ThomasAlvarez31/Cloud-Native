@@ -11,13 +11,9 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Endpoints REST del Pipeline de Analítica y Recomendaciones (Evaluación 3).
- */
 @RestController
 @RequestMapping("/analytics")
 public class AnalyticsController {
-
     private final RecomendacionService recomendacionService;
     private final DynamoDBService dynamoDBService;
     private final MetricasWebSocketHandler webSocketHandler;
@@ -30,9 +26,6 @@ public class AnalyticsController {
         this.webSocketHandler = webSocketHandler;
     }
 
-    /**
-     * Devuelve recomendaciones dinámicas de productos basadas en navegación.
-     */
     @GetMapping("/recomendaciones")
     public ResponseEntity<List<RecomendacionDto>> obtenerRecomendaciones(
             @RequestParam(required = false) String usuarioId,
@@ -40,9 +33,6 @@ public class AnalyticsController {
         return ResponseEntity.ok(recomendacionService.obtenerRecomendaciones(usuarioId, categoria));
     }
 
-    /**
-     * Ingesta directa de eventos de clickstream (persistidos en DynamoDB NoSQL).
-     */
     @PostMapping("/eventos")
     public ResponseEntity<?> registrarEvento(@RequestBody EventoNavegacion evento) {
         dynamoDBService.guardarEventoNavegacion(evento);
@@ -50,9 +40,6 @@ public class AnalyticsController {
         return ResponseEntity.ok(Map.of("estado", "REGISTRADO", "nosql", "DynamoDB"));
     }
 
-    /**
-     * Consulta REST de métricas en vivo (respaldo para clientes sin soporte de WebSocket).
-     */
     @GetMapping("/metricas-en-vivo")
     public ResponseEntity<Map<String, Object>> obtenerMetricasEnVivo() {
         return ResponseEntity.ok(webSocketHandler.construirPayloadMetricas());

@@ -6,17 +6,16 @@ import jakarta.persistence.*;
 @Entity
 @Table(name = "items_carrito")
 public class ItemCarrito {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "carrito_id", nullable = false)
-    @JsonIgnore // evita la recursión infinita al serializar Carrito -> items -> carrito
+    // Evita la recursión infinita al serializar la relación bidireccional.
+    @JsonIgnore
     private Carrito carrito;
 
-    // Id del producto en ms-productos (no hay FK física entre microservicios, solo referencia lógica)
     @Column(name = "producto_id", nullable = false)
     private Long productoId;
 
@@ -29,7 +28,6 @@ public class ItemCarrito {
     @Column(nullable = false)
     private Integer cantidad;
 
-    /** Imagen copiada del catalogo para mostrarla en el frontend. */
     @Column(name = "imagen_url", length = 500)
     private String imagenUrl;
 

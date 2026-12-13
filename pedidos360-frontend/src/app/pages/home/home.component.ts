@@ -15,7 +15,6 @@ import { imagenDe, mensajeDeError } from '../../shared/utilidades';
   templateUrl: './home.component.html'
 })
 export class HomeComponent implements OnInit {
-
   destacados: Producto[] = [];
   categorias: string[] = [];
   cargando = true;

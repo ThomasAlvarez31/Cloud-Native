@@ -5,6 +5,7 @@ import { Subscription } from 'rxjs';
 import { MonitoreoService, MetricasEnVivo } from '../../services/monitoreo.service';
 import { PagoService, AlertaFraude } from '../../services/pago.service';
 import { ToastService } from '../../services/toast.service';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-dashboard',
@@ -14,20 +15,19 @@ import { ToastService } from '../../services/toast.service';
   styleUrls: []
 })
 export class DashboardComponent implements OnInit, OnDestroy {
+  readonly rabbitUiUrl = environment.rabbitUiUrl;
+  readonly kafkaUiUrl = environment.kafkaUiUrl;
 
   metricas: MetricasEnVivo | null = null;
   alertasFraude: AlertaFraude[] = [];
   subWebSocket: Subscription | null = null;
 
-  // Tabs: 'metricas' | 'rabbitmq' | 'kafka'
   tabActiva: 'metricas' | 'rabbitmq' | 'kafka' = 'metricas';
 
-  // RabbitMQ Admin
   nuevaColaNombre = '';
   nuevaColaDurable = true;
   estadoRabbit: any = null;
 
-  // Kafka Admin
   nuevoTopicoNombre = '';
   nuevoTopicoParticiones = 1;
   topicosKafka: any[] = [];
@@ -41,7 +41,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    // 1. Conexión WebSocket a ms-monitoreo
     this.subWebSocket = this.monitoreoService.conectarWebSocket().subscribe({
       next: (data) => {
         this.metricas = data;
@@ -50,10 +49,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
       error: (err) => console.error('Error WebSocket:', err)
     });
 
-    // 2. Cargar alertas de fraude desde ms-pagos
     this.cargarAlertasFraude();
 
-    // 3. Cargar información de RabbitMQ y Kafka
     this.cargarInfoRabbit();
     this.cargarInfoKafka();
   }

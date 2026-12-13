@@ -13,30 +13,12 @@ import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * Publica los eventos de negocio en el topico de Kafka que consume ms-monitoreo.
- *
- * Diferencia clave con RabbitMQ (EmailPublisher):
- *  - RabbitMQ es una COLA: ms-email recibe cada mensaje UNA vez y al consumirlo
- *    desaparece (sirve para ENTREGAR correos).
- *  - Kafka es un LOG de eventos: el mensaje queda guardado en el topico y
- *    ms-monitoreo lo lee como un historial (sirve para OBSERVAR/monitorear).
- *
- * Eventos publicados (uno por hecho de negocio, igual que los de correo):
- *   PEDIDO_REGISTRADO -> checkout: pedido creado pendiente de pago
- *   PAGO_APROBADO     -> pago simulado aprobado
- *   PAGO_RECHAZADO    -> pago simulado rechazado (pedido cancelado)
- *   CAMBIO_ESTADO     -> cambio de estado logistico del pedido
- */
 @Component
 public class MonitorPublisher {
-
     private static final Logger log = LoggerFactory.getLogger(MonitorPublisher.class);
 
-    /** Topico (topic) donde queda el log de eventos para monitoreo. */
     public static final String TOPICO = "pedidos360.monitoreo";
 
-    /** Topico de clickstream (EP5 / analitica): lo consume ms-monitoreo. */
     public static final String TOPICO_NAVEGACION = "pedidos360.navegacion";
 
     @Value("${app.kafka.topic-monitoreo:pedidos360.monitoreo}")
@@ -53,10 +35,6 @@ public class MonitorPublisher {
         this.objectMapper = objectMapper;
     }
 
-    /**
-     * Publica un evento de navegacion del usuario (clickstream). Se usa al
-     * agregar un producto al carrito para alimentar las recomendaciones.
-     */
     public void publicarNavegacion(String usuarioId, String tipoEvento, Long productoId,
                                    String nombreProducto, String categoria, Double precio) {
         Map<String, Object> evento = new LinkedHashMap<>();
@@ -101,12 +79,6 @@ public class MonitorPublisher {
         publicar("CAMBIO_ESTADO", pedido, "Cambio de estado logistico a " + pedido.getEstado());
     }
 
-    /**
-     * Convierte el evento a JSON y lo envia al topico. Si Kafka no esta
-     * disponible solo se registra el error: la compra ya quedo persistida y
-     * el monitoreo no debe romper el flujo principal (mismo criterio que
-     * EmailPublisher con RabbitMQ).
-     */
     private void publicar(String tipo, Pedido pedido, String detalle) {
         Map<String, Object> evento = new LinkedHashMap<>();
         evento.put("tipo", tipo);
@@ -122,8 +94,7 @@ public class MonitorPublisher {
 
         try {
             String json = objectMapper.writeValueAsString(evento);
-            // La clave (key) es el id del pedido: agrupa en la misma particion
-            // todos los eventos del mismo pedido, conservando su orden.
+            // La clave es el pedido: así sus eventos caen en la misma partición y mantienen el orden.
             kafkaTemplate.send(topicoMonitoreo, String.valueOf(pedido.getId()), json).whenComplete((resultado, error) -> {
                 if (error != null) {
                     log.error("No se pudo publicar el evento {} del pedido {} en Kafka: {}",

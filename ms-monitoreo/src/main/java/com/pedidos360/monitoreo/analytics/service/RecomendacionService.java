@@ -6,79 +6,102 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
-/**
- * Motor de Recomendaciones Dinámicas en Tiempo Real (Evaluación 3).
- * Consume los eventos históricos de clickstream de Kafka / DynamoDB para sugerir
- * productos afines al perfil de navegación reciente del usuario.
- */
 @Service
 public class RecomendacionService {
-
     private static final Logger log = LoggerFactory.getLogger(RecomendacionService.class);
 
-    private final DynamoDBService dynamoDBService;
+    private static final String USUARIO_ANONIMO = "anonimo";
+    private static final String USUARIO_DEMO = "00000000-0000-0000-0000-000000000001";
+    private static final int EVENTOS_CONSIDERADOS = 20;
+    private static final int MAXIMO_RECOMENDACIONES = 4;
+    private static final double DECAIMIENTO = 0.5;
 
-    // Catálogo base de referencia para sugerencias
-    private static final List<RecomendacionDto> CATALOGO_SISTEMA = List.of(
-            new RecomendacionDto(1L, "Cafetera Espresso Pro", "Café", 129990.0,
-                    "https://images.unsplash.com/photo-1517668808822-9ebb02f2a0e6?w=600&auto=format&fit=crop&q=80",
-                    "Basado en tu interés reciente en Café", 0.95),
-            new RecomendacionDto(2L, "Molinillo de Café Cerámico", "Café", 24990.0,
-                    "https://images.unsplash.com/photo-1589396575653-c09c794ff6a6?w=600&auto=format&fit=crop&q=80",
-                    "Combina perfecto con cafeteras", 0.90),
-            new RecomendacionDto(3L, "Taza Térmica Acero 450ml", "Accesorios", 14990.0,
-                    "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=600&auto=format&fit=crop&q=80",
-                    "Accesorio popular entre compradores", 0.82),
-            new RecomendacionDto(4L, "Prensa Francesa 1L", "Café", 19990.0,
-                    "https://images.unsplash.com/photo-1570968915860-54d5c301fa9f?w=600&auto=format&fit=crop&q=80",
-                    "Tendencia en métodos de extracción", 0.88),
-            new RecomendacionDto(5L, "Tetera Cuello de Cisne", "Accesorios", 29990.0,
-                    "https://images.unsplash.com/photo-1576092768241-dec231879fc3?w=600&auto=format&fit=crop&q=80",
-                    "Recomendado para amantes de las infusiones", 0.85),
-            new RecomendacionDto(6L, "Balanza Digital de Precisión", "Accesorios", 18990.0,
-                    "https://images.unsplash.com/photo-1509785307050-d4066910ec1e?w=600&auto=format&fit=crop&q=80",
-                    "Complemento ideal para dosificación exacta", 0.79)
+    private static final String FOTO = "https://images.unsplash.com/photo-%s?w=600&auto=format&fit=crop&q=80";
+
+    private static final List<RecomendacionDto> CATALOGO = List.of(
+            producto(1L, "Laptop Lenovo IdeaPad 3", "Tecnología", 449990.0, "1496181133206-80ce9b88a853"),
+            producto(2L, "Mouse Logitech M170", "Tecnología", 14990.0, "1527864550417-7fd91fc51a46"),
+            producto(3L, "Teclado Redragon Kumara", "Tecnología", 34990.0, "1587829741301-dc798b83add3"),
+            producto(4L, "Audífonos JBL Tune 520BT", "Tecnología", 49990.0, "1505740420928-5e560c06d30e"),
+            producto(5L, "Bicicleta urbana Explorer", "Deportes", 189990.0, "1485965120184-e220f721d03e"),
+            producto(6L, "Balón Adidas Starlancer", "Deportes", 19990.0, "1614632537190-23e4146777db"),
+            producto(7L, "Cafetera italiana 6 tazas", "Hogar", 24990.0, "1517668808822-9ebb02f2a0e6"),
+            producto(8L, "Sartén antiadherente 28cm", "Hogar", 12990.0, "1556910103-1c02745aae4d")
     );
+
+    private final DynamoDBService dynamoDBService;
 
     public RecomendacionService(DynamoDBService dynamoDBService) {
         this.dynamoDBService = dynamoDBService;
     }
 
-    /**
-     * Genera recomendaciones hiperpersonalizadas según el clickstream del usuario.
-     */
+    private static RecomendacionDto producto(Long id, String nombre, String categoria, double precio, String foto) {
+        return new RecomendacionDto(id, nombre, categoria, precio, String.format(FOTO, foto), "", 0.0);
+    }
+
     public List<RecomendacionDto> obtenerRecomendaciones(String usuarioId, String categoriaFiltro) {
-        List<EventoNavegacion> historial = dynamoDBService.obtenerHistorialUsuario(usuarioId);
+        List<EventoNavegacion> recientes = historialReciente(usuarioId);
 
-        // Si el usuario navegó por una categoría específica, priorizamos esa categoría
-        String categoriaPreferida = categoriaFiltro;
-        if ((categoriaPreferida == null || categoriaPreferida.isBlank()) && !historial.isEmpty()) {
-            Map<String, Integer> afinidades = new HashMap<>();
-            for (EventoNavegacion ev : historial) {
-                if (ev.categoria() != null) {
-                    afinidades.merge(ev.categoria(), 1, Integer::sum);
-                }
+        Map<String, Double> pesoCategoria = new HashMap<>();
+        Map<Long, Double> pesoProducto = new HashMap<>();
+        double factor = 1.0;
+        for (EventoNavegacion ev : recientes) {
+            double peso = ("AGREGAR_CARRITO".equals(ev.tipoEvento()) ? 3 : 1) * factor;
+            if (ev.categoria() != null) {
+                pesoCategoria.merge(ev.categoria().toLowerCase(), peso, Double::sum);
             }
-            categoriaPreferida = afinidades.entrySet().stream()
-                    .max(Map.Entry.comparingByValue())
-                    .map(Map.Entry::getKey)
-                    .orElse(null);
+            if (ev.productoId() != null) {
+                pesoProducto.merge(ev.productoId(), peso, Double::sum);
+            }
+            factor *= DECAIMIENTO;
         }
 
-        if (categoriaPreferida != null && !categoriaPreferida.isBlank()) {
-            final String cat = categoriaPreferida;
-            List<RecomendacionDto> filtradas = CATALOGO_SISTEMA.stream()
-                    .filter(p -> p.categoria().equalsIgnoreCase(cat))
-                    .toList();
-            if (!filtradas.isEmpty()) {
-                log.info("Generadas {} recomendaciones afines para usuario {} en categoría {}",
-                        filtradas.size(), usuarioId, cat);
-                return filtradas;
-            }
+        if (categoriaFiltro != null && !categoriaFiltro.isBlank()) {
+            pesoCategoria.merge(categoriaFiltro.toLowerCase(), 5.0, Double::sum);
         }
 
-        return CATALOGO_SISTEMA.subList(0, Math.min(4, CATALOGO_SISTEMA.size()));
+        Long ultimoVisto = recientes.isEmpty() ? null : recientes.get(0).productoId();
+        double totalCategorias = pesoCategoria.values().stream().mapToDouble(Double::doubleValue).sum();
+        double totalProductos = pesoProducto.values().stream().mapToDouble(Double::doubleValue).sum();
+        final double totalCat = totalCategorias;
+        final double totalProd = totalProductos;
+
+        List<RecomendacionDto> puntuadas = new ArrayList<>();
+        for (RecomendacionDto p : CATALOGO) {
+            if (p.productoId().equals(ultimoVisto)) {
+                continue;
+            }
+            double afinCategoria = totalCat == 0 ? 0 : pesoCategoria.getOrDefault(p.categoria().toLowerCase(), 0.0) / totalCat;
+            double afinProducto = totalProd == 0 ? 0 : pesoProducto.getOrDefault(p.productoId(), 0.0) / totalProd;
+            double puntaje = Math.min(0.99, 0.50 + 0.35 * afinCategoria + 0.14 * afinProducto);
+            String motivo = afinCategoria > 0
+                    ? "Por tu interés reciente en " + p.categoria()
+                    : "Descubre también " + p.categoria();
+            puntuadas.add(new RecomendacionDto(p.productoId(), p.nombre(), p.categoria(), p.precio(),
+                    p.imagenUrl(), motivo, Math.round(puntaje * 100.0) / 100.0));
+        }
+
+        puntuadas.sort(Comparator.comparingDouble(RecomendacionDto::afinidad).reversed());
+        List<RecomendacionDto> resultado = puntuadas.subList(0, Math.min(MAXIMO_RECOMENDACIONES, puntuadas.size()));
+        log.info("Recomendaciones para '{}': {}", usuarioId, resultado.stream().map(RecomendacionDto::nombre).toList());
+        return resultado;
+    }
+
+    private List<EventoNavegacion> historialReciente(String usuarioId) {
+        List<EventoNavegacion> historial = new ArrayList<>();
+        if (usuarioId == null || usuarioId.isBlank()) {
+            historial.addAll(dynamoDBService.obtenerHistorialUsuario(USUARIO_ANONIMO));
+            historial.addAll(dynamoDBService.obtenerHistorialUsuario(USUARIO_DEMO));
+        } else {
+            historial.addAll(dynamoDBService.obtenerHistorialUsuario(usuarioId));
+        }
+        historial.sort(Comparator.comparing(EventoNavegacion::timestamp).reversed());
+        return historial.size() > EVENTOS_CONSIDERADOS ? historial.subList(0, EVENTOS_CONSIDERADOS) : historial;
     }
 }

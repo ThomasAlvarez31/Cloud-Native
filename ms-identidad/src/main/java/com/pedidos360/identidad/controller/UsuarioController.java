@@ -15,17 +15,12 @@ import java.util.List;
 @RestController
 @RequestMapping("/usuarios")
 public class UsuarioController {
-
     private final UsuarioService usuarioService;
 
     public UsuarioController(UsuarioService usuarioService) {
         this.usuarioService = usuarioService;
     }
 
-    /**
-     * Devuelve (y crea si no existe) el perfil del usuario autenticado,
-     * usando los claims del JWT emitido por Azure AD.
-     */
     @GetMapping("/me")
     public ResponseEntity<UsuarioDTO> obtenerPerfilActual(@AuthenticationPrincipal Jwt jwt) {
         String oid = jwt.getClaimAsString("oid");

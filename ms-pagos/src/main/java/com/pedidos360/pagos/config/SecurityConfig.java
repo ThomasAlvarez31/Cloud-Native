@@ -15,7 +15,6 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 @Configuration
 public class SecurityConfig {
-
     @Value("${app.auth.bypass:false}")
     private boolean bypass;
 
@@ -35,7 +34,6 @@ public class SecurityConfig {
             ).oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()));
         }
 
-        // H2 console frame options
         http.headers(headers -> headers.frameOptions(frame -> frame.disable()));
 
         return http.build();

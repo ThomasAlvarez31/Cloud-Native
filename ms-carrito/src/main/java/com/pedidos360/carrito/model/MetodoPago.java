@@ -2,9 +2,6 @@ package com.pedidos360.carrito.model;
 
 import java.util.Arrays;
 
-/**
- * Métodos de pago ofrecidos en el checkout de Pedidos360.
- */
 public enum MetodoPago {
     TARJETA_CREDITO("Tarjeta de crédito"),
     TARJETA_DEBITO("Tarjeta de débito"),

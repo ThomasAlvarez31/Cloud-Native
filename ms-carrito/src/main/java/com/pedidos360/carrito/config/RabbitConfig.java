@@ -5,27 +5,19 @@ import org.springframework.amqp.core.BindingBuilder;
 import org.springframework.amqp.core.DirectExchange;
 import org.springframework.amqp.core.Queue;
 import org.springframework.amqp.core.QueueBuilder;
+import org.springframework.amqp.support.converter.DefaultJackson2JavaTypeMapper;
 import org.springframework.amqp.support.converter.Jackson2JsonMessageConverter;
 import org.springframework.amqp.support.converter.MessageConverter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/**
- * Configuración centralizada de RabbitMQ (EP3) para ms-carrito.
- *
- * Nombres en application.yml (sección app.rabbitmq) y beans explícitos de
- * Queue, DirectExchange y Binding para cada caso de uso:
- *
- *  1. Correos     : pedidos360.emails  (pedidos360.exchange + routing key)
- *  2. Pago        : pedidos360.pagos.resultado (evento que publica ms-pagos)
- *
- * Ambas colas tienen Dead Letter Queue: si el consumidor falla de forma
- * definitiva (NACK sin requeue) el mensaje termina en la cola .dlq.
- */
+import com.pedidos360.carrito.messaging.PagoResultadoEvent;
+
+import java.util.Map;
+
 @Configuration
 public class RabbitConfig {
-
     @Value("${app.rabbitmq.exchange:pedidos360.exchange}")
     private String exchangeName;
 
@@ -47,13 +39,11 @@ public class RabbitConfig {
     @Value("${app.rabbitmq.routing-key-pago-resultado:pedidos360.pagos.resultado.routing}")
     private String pagoResultadoRoutingKey;
 
-    /** Exchange principal (direct) de Pedidos360. */
     @Bean
     public DirectExchange pedidosExchange() {
         return new DirectExchange(exchangeName, true, false);
     }
 
-    /** Cola principal de correos (lado productor). */
     @Bean
     public Queue emailQueue() {
         return QueueBuilder.durable(emailQueueName)
@@ -72,10 +62,6 @@ public class RabbitConfig {
         return BindingBuilder.bind(emailQueue).to(pedidosExchange).with(emailRoutingKey);
     }
 
-    /**
-     * Cola de resultados de pago: la publica ms-pagos y la consume ms-carrito.
-     * Así el pago no necesita ninguna llamada HTTP de vuelta (sin proxy).
-     */
     @Bean
     public Queue pagoResultadoQueue() {
         return QueueBuilder.durable(pagoResultadoQueueName)
@@ -94,9 +80,13 @@ public class RabbitConfig {
         return BindingBuilder.bind(pagoResultadoQueue).to(pedidosExchange).with(pagoResultadoRoutingKey);
     }
 
-    /** Serializa/deserializa los mensajes como JSON. */
     @Bean
     public MessageConverter messageConverter() {
-        return new Jackson2JsonMessageConverter();
+        Jackson2JsonMessageConverter converter = new Jackson2JsonMessageConverter();
+        DefaultJackson2JavaTypeMapper mapper = new DefaultJackson2JavaTypeMapper();
+        mapper.setIdClassMapping(Map.of(
+                "com.pedidos360.pagos.dto.PagoResultadoEvent", PagoResultadoEvent.class));
+        converter.setJavaTypeMapper(mapper);
+        return converter;
     }
 }

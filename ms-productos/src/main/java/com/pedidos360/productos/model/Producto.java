@@ -10,7 +10,6 @@ import jakarta.persistence.Table;
 @Entity
 @Table(name = "productos")
 public class Producto {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -30,10 +29,6 @@ public class Producto {
     @Column(nullable = false)
     private String categoria;
 
-    /**
-     * URL de la imagen del producto. Es opcional: si esta vacia el frontend
-     * muestra una imagen por defecto.
-     */
     @Column(name = "imagen_url", length = 500)
     private String imagenUrl;
 
@@ -109,7 +104,6 @@ public class Producto {
         this.imagenUrl = imagenUrl;
     }
 
-    /** Indica si hay stock disponible para comprar. */
     public boolean isDisponible() {
         return stock != null && stock > 0;
     }

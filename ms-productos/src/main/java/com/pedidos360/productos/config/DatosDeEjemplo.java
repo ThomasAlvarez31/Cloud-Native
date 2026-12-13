@@ -11,22 +11,9 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 
-/**
- * Siembra inicial del catalogo: si la base esta vacia la carga con productos
- * de ejemplo para poder probar el flujo completo catalogo -> carrito ->
- * checkout -> pago -> email.
- *
- * Se ejecuta solo cuando no hay datos (count() == 0), por lo que sirve igual
- * en local (H2 en memoria) que en el primer arranque de un despliegue, donde
- * con AUTH_BYPASS=false la BD arranca vacia y si no habria catalogo.
- *
- * Desactivable con APP_CATALOGO_SEED=false (por ejemplo si se apunta a una BD
- * con productos reales).
- */
 @Component
 @ConditionalOnProperty(name = "app.catalogo.seed", havingValue = "true", matchIfMissing = true)
 public class DatosDeEjemplo implements ApplicationRunner {
-
     private static final Logger log = LoggerFactory.getLogger(DatosDeEjemplo.class);
 
     private final ProductoRepository productoRepository;
@@ -38,7 +25,8 @@ public class DatosDeEjemplo implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments args) {
         if (productoRepository.count() > 0) {
-            return; // ya hay datos (p. ej. reinicio del contenedor con volumes)
+            // Ya hay datos cargados
+            return;
         }
 
         productoRepository.saveAll(List.of(

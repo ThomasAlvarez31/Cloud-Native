@@ -8,18 +8,8 @@ import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-/**
- * Publica los eventos de email en RabbitMQ. El envio real del correo lo hace
- * ms-email de forma asincrona, desacoplando la compra del estado del SMTP.
- *
- * Eventos publicados (uno por hecho de negocio, para no duplicar correos):
- *   PEDIDO_REGISTRADO -> checkout: el pedido queda pendiente de pago
- *   PAGO_APROBADO     -> el pago simulado fue aprobado
- *   PAGO_RECHAZADO    -> el pago simulado fue rechazado
- */
 @Component
 public class EmailPublisher {
-
     private static final Logger log = LoggerFactory.getLogger(EmailPublisher.class);
 
     public static final String TIPO_PEDIDO_REGISTRADO = "PEDIDO_REGISTRADO";
@@ -29,7 +19,6 @@ public class EmailPublisher {
 
     private final RabbitTemplate rabbitTemplate;
 
-    /** Exchange y routing key centralizados en application.yml (EP3). */
     @Value("${app.rabbitmq.exchange:pedidos360.exchange}")
     private String exchangeName;
 
@@ -40,9 +29,6 @@ public class EmailPublisher {
         this.rabbitTemplate = rabbitTemplate;
     }
 
-    /**
-     * Confirmacion de compra: el pedido ya quedo registrado en el sistema.
-     */
     public void publicarPedidoRegistrado(String destino, String nombre, Pedido pedido) {
         String cuerpo = PlantillaEmails.envoltorio(
                 "Pedido #" + pedido.getId() + " registrado",
@@ -55,9 +41,6 @@ public class EmailPublisher {
                 cuerpo, TIPO_PEDIDO_REGISTRADO);
     }
 
-    /**
-     * Confirmacion de pago aprobado.
-     */
     public void publicarPagoAprobado(String destino, String nombre, Pedido pedido) {
         String cuerpo = PlantillaEmails.envoltorio(
                 "Pago aprobado - Pedido #" + pedido.getId(),
@@ -68,9 +51,6 @@ public class EmailPublisher {
                 cuerpo, TIPO_PAGO_APROBADO);
     }
 
-    /**
-     * Aviso de pago rechazado: el pedido queda cancelado y el carrito restaurado.
-     */
     public void publicarPagoRechazado(String destino, String nombre, Pedido pedido) {
         String cuerpo = PlantillaEmails.envoltorio(
                 "Pago rechazado - Pedido #" + pedido.getId(),
@@ -83,10 +63,6 @@ public class EmailPublisher {
                 cuerpo, TIPO_PAGO_RECHAZADO);
     }
 
-    /**
-     * Actualizacion del estado del pedido (seguimiento logistico): un unico
-     * correo por cada cambio de estado, no uno por evento repetido.
-     */
     public void publicarCambioEstado(String destino, String nombre, Pedido pedido) {
         String color = switch (pedido.getEstado()) {
             case ENTREGADO, CONFIRMADO -> "#dcfce7";
@@ -108,11 +84,6 @@ public class EmailPublisher {
                 cuerpo, TIPO_CAMBIO_ESTADO);
     }
 
-    /**
-     * Publica el mensaje en la cola de correos.
-     * Si RabbitMQ no esta disponible solo se registra el error: el pedido ya
-     * quedo persistido y no debe fallar por el envio del correo.
-     */
     private void publicar(String destino, Pedido pedido, String asunto, String cuerpo, String tipo) {
         if (destino == null || destino.isBlank()) {
             log.warn("No se publica el evento {} del pedido {}: el token no incluye email (preferred_username)",

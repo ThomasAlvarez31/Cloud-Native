@@ -5,18 +5,12 @@ import com.pedidos360.carrito.model.Pedido;
 
 import java.time.format.DateTimeFormatter;
 
-/**
- * Plantillas HTML sencillas y compatibles con los clientes de correo
- * (tablas con estilos en línea, sin CSS externo).
- */
 public final class PlantillaEmails {
-
     private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     private PlantillaEmails() {
     }
 
-    /** Envoltorio comun: cabecera de marca, contenido y pie. */
     public static String envoltorio(String titulo, String cuerpoHtml) {
         return "<!doctype html>\n"
                 + "<html lang=\"es\"><head><meta charset=\"utf-8\">"
@@ -41,7 +35,6 @@ public final class PlantillaEmails {
                 + "</table>\n</td></tr></table>\n</body></html>";
     }
 
-    /** Tabla con el detalle de productos, total, metodo de pago y estado. */
     public static String resumenPedido(Pedido pedido, String nombreCliente) {
         StringBuilder html = new StringBuilder();
 
@@ -91,13 +84,11 @@ public final class PlantillaEmails {
         return html.toString();
     }
 
-    /** Mensaje breve de cierre. */
     public static String cierre(String texto) {
         return "<p style=\"margin:20px 0 0;color:#334155;font-size:14px;line-height:1.6;\">"
                 + escape(texto) + "</p>";
     }
 
-    /** Aviso destacado (por ejemplo "pago rechazado"). */
     public static String aviso(String color, String texto) {
         return "<p style=\"margin:0 0 18px;padding:12px 14px;border-radius:8px;font-size:14px;"
                 + "background:" + color + ";color:#0f172a;border:1px solid #e2e8f0;\">" + escape(texto) + "</p>";

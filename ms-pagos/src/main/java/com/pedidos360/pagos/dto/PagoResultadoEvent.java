@@ -2,10 +2,6 @@ package com.pedidos360.pagos.dto;
 
 import java.time.Instant;
 
-/**
- * Evento con el resultado del pago. Lo publica ms-pagos en RabbitMQ y lo
- * consume ms-carrito para actualizar el pedido (sin proxy HTTP).
- */
 public record PagoResultadoEvent(
         String tipo,
         Long pedidoId,

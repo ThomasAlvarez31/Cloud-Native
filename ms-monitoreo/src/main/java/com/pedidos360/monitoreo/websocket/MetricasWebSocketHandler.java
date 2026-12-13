@@ -18,17 +18,9 @@ import java.util.*;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/**
- * Handler de WebSockets que transmite métricas de navegación y transacciones en tiempo real.
- * Transmite 3 métricas analíticas clave requeridas:
- *  1. Volumen de clics y tasa por minuto en tiempo real.
- *  2. Productos y categorías más vistos (clickstream analítico).
- *  3. Alertas de navegación y seguridad (incluyendo antifraude).
- */
 @Component
 @EnableScheduling
 public class MetricasWebSocketHandler extends TextWebSocketHandler {
-
     private static final Logger log = LoggerFactory.getLogger(MetricasWebSocketHandler.class);
 
     private final List<WebSocketSession> sesiones = new CopyOnWriteArrayList<>();
@@ -87,7 +79,6 @@ public class MetricasWebSocketHandler extends TextWebSocketHandler {
         int clics = contadorClics.get() + dynamoDBService.totalEventosGuardados();
         int tasaPorMinuto = Math.max(18, (int) (clics * 2.5) % 120 + 25);
 
-        // 1. Volumen de clics
         Map<String, Object> metricasClics = Map.of(
                 "totalClics", clics,
                 "clicsPorMinuto", tasaPorMinuto,
@@ -95,7 +86,6 @@ public class MetricasWebSocketHandler extends TextWebSocketHandler {
                 "tendencia", "+14.8%"
         );
 
-        // 2. Productos y categorías más vistos
         List<Map<String, Object>> productosMasVistos = List.of(
                 Map.of("id", 1, "nombre", "Cafetera Espresso Pro", "vistas", 48 + clics % 15, "categoria", "Café"),
                 Map.of("id", 2, "nombre", "Molinillo Cerámico", "vistas", 34 + clics % 9, "categoria", "Café"),
@@ -103,7 +93,6 @@ public class MetricasWebSocketHandler extends TextWebSocketHandler {
                 Map.of("id", 5, "nombre", "Tetera Cuello de Cisne", "vistas", 19 + clics % 5, "categoria", "Accesorios")
         );
 
-        // 3. Alertas en tiempo real
         List<Map<String, Object>> alertas = List.of(
                 Map.of("tipo", "SEGURIDAD", "mensaje", "Sistema antifraude activo (límite 3 intentos / 10s)", "nivel", "INFO"),
                 Map.of("tipo", "STREAMING", "mensaje", "Tópicos Kafka conectados y balanceados", "nivel", "SUCCESS"),

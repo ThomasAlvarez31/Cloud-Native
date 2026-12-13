@@ -6,14 +6,14 @@ import jakarta.persistence.*;
 @Entity
 @Table(name = "items_pedido")
 public class ItemPedido {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "pedido_id", nullable = false)
-    @JsonIgnore // evita la recursión infinita al serializar Pedido -> items -> pedido
+    // Evita la recursión infinita al serializar la relación bidireccional.
+    @JsonIgnore
     private Pedido pedido;
 
     @Column(name = "producto_id", nullable = false)
@@ -28,7 +28,6 @@ public class ItemPedido {
     @Column(nullable = false)
     private Integer cantidad;
 
-    /** Imagen copiada del catalogo al momento de la compra. */
     @Column(name = "imagen_url", length = 500)
     private String imagenUrl;
 

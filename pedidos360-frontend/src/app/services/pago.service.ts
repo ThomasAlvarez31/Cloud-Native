@@ -14,7 +14,6 @@ export interface SolicitudPago {
   vencimiento?: string;
   cvv?: string;
   tokenWebpay?: string;
-  /** Correo del cliente: ms-carrito lo usa para enviar el comprobante vía RabbitMQ. */
   emailCliente?: string;
 }
 
@@ -47,54 +46,34 @@ export interface WebpayInitResult {
   url: string;
 }
 
-/**
- * Servicio de conexión DIRECTA con ms-pagos (puerto 8085).
- * Elimina completamente la necesidad de un proxy en el backend.
- */
 @Injectable({
   providedIn: 'root'
 })
 export class PagoService {
-
   private readonly baseUrl = environment.apiPagosUrl;
 
   constructor(private http: HttpClient) {}
 
-  /**
-   * Envía la transacción directamente al microservicio de pagos y antifraude.
-   */
   procesarPago(solicitud: SolicitudPago): Observable<PagoResponse> {
     return this.http.post<PagoResponse>(`${this.baseUrl}/pagos/procesar`, solicitud);
   }
 
-  /**
-   * Consulta el pago asociado a un pedido.
-   */
   obtenerPagoPorPedido(pedidoId: number): Observable<PagoResponse> {
     return this.http.get<PagoResponse>(`${this.baseUrl}/pagos/pedido/${pedidoId}`);
   }
 
-  /**
-   * Obtiene la lista de alertas de fraude detectadas en tiempo real.
-   */
   obtenerAlertasFraude(): Observable<AlertaFraude[]> {
     return this.http.get<AlertaFraude[]>(`${this.baseUrl}/pagos/alertas-fraude`);
   }
 
-  /**
-   * Inicia simulación de Webpay Plus (+5 puntos extra).
-   */
   iniciarWebpay(pedidoId: number, monto: number): Observable<WebpayInitResult> {
     return this.http.post<WebpayInitResult>(`${this.baseUrl}/pagos/webpay/iniciar`, {
       pedidoId,
       monto,
-      returnUrl: window.location.origin + '/checkout'
+      returnUrl: new URL('checkout', document.baseURI).href
     });
   }
 
-  /**
-   * Confirma transacción Webpay Plus (+5 puntos extra).
-   */
   confirmarWebpay(token: string): Observable<any> {
     return this.http.post<any>(`${this.baseUrl}/pagos/webpay/confirmar`, { token });
   }

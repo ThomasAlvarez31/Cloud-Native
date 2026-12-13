@@ -15,20 +15,8 @@ import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 
-/**
- * Consumidor del resultado de pago con confirmación manual (EP3).
- *
- * Flujo sin proxy en el backend:
- *   Frontend --POST /pagos/procesar--> ms-pagos --evento RabbitMQ--> ms-carrito
- *
- * ms-pagos publica el resultado (aprobado / rechazado / bloqueado por fraude)
- * y este listener aplica el estado al pedido, envía el correo y registra el
- * evento de monitoreo. Si algo falla se hace NACK sin requeue y el mensaje
- * se deriva a la DLQ, donde queda disponible para inspección.
- */
 @Component
 public class PagoResultadoListener {
-
     private static final Logger log = LoggerFactory.getLogger(PagoResultadoListener.class);
 
     private final ObjectMapper objectMapper;
@@ -72,11 +60,10 @@ public class PagoResultadoListener {
             channel.basicAck(deliveryTag, false);
             log.info("Resultado de pago {} aplicado al pedido {} (ACK tag={})",
                     estadoPago, evento.pedidoId(), deliveryTag);
-
         } catch (Exception e) {
             log.error("Fallo al procesar el resultado de pago (tag={}): {}. Se deriva a la DLQ.",
                     deliveryTag, e.getMessage(), e);
-            // requeue=false => RabbitMQ lo mueve a pedidos360.pagos.resultado.dlq
+            // Sin reencolar: el mensaje fallido termina en la DLQ.
             channel.basicNack(deliveryTag, false, false);
         }
     }

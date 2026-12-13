@@ -6,7 +6,6 @@ import { Usuario } from '../models/usuario.model';
 
 @Injectable({ providedIn: 'root' })
 export class UsuarioService {
-
   private readonly baseUrl = environment.apiIdentidadUrl;
 
   constructor(private http: HttpClient) {}

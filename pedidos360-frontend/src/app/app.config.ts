@@ -23,17 +23,11 @@ import {
   MSALInterceptorConfigFactory
 } from './core/auth-config';
 
-/**
- * MSAL requiere inicializarse (handshake interno) antes de poder usarse.
- * Si se omite este paso, el login/logout falla de forma silenciosa o
- * intermitente, especialmente justo después de recargar la página.
- */
 export function initializeMsal(instance: IPublicClientApplication): () => Promise<void> {
+  // MSAL 3 exige initialize() antes de cualquier otra llamada; también procesa el redirect de login.
   return () => instance.initialize().then(() => {
     return instance.handleRedirectPromise()
       .catch((error) => {
-        // Si el redirect de Azure falla (p. ej. URI registrado como Web y no como SPA),
-        // no bloquear el arranque de Angular: se muestra la app y el error en consola.
         console.error('Error procesando la respuesta de autenticación de Azure:', error);
         instance.setActiveAccount(null);
         return null;
@@ -57,9 +51,6 @@ export const appConfig: ApplicationConfig = {
     { provide: MSAL_GUARD_CONFIG, useFactory: MSALGuardConfigFactory },
     { provide: MSAL_INTERCEPTOR_CONFIG, useFactory: MSALInterceptorConfigFactory },
 
-    // Adjunta automáticamente el JWT de Azure AD a cada request HTTP
-    // que coincida con las URLs definidas en protectedResourceMap.
-    // SOLO PRUEBA LOCAL (authBypass=true): no se registra (no hay token de Azure).
     ...(environment.authBypass ? [] : [
       { provide: HTTP_INTERCEPTORS, useClass: MsalInterceptor, multi: true }
     ]),

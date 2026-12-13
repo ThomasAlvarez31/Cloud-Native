@@ -3,14 +3,9 @@ package com.pedidos360.pagos.model;
 import jakarta.persistence.*;
 import java.time.Instant;
 
-/**
- * Registro de alerta de seguridad por detección de patrones fraudulentos.
- * Regla: Mismo número de tarjeta repetido más de 3 veces en 10 segundos.
- */
 @Entity
 @Table(name = "alertas_fraude")
 public class AlertaFraude {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

@@ -1,0 +1,12 @@
+services:
+  frontend:
+    build:
+      context: ../../pedidos360-frontend
+      args:
+        NG_BUILD_CONFIG: ${NG_BUILD_CONFIG:-production}
+        BASE_HREF: ${BASE_HREF:-/desarrollo/}
+    container_name: pedidos360-frontend
+    ports:
+      - "80:80"
+      - "4200:80"
+    restart: unless-stopped

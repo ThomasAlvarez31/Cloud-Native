@@ -13,16 +13,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 
-/**
- * Consumidor multicanal de eventos de Apache Kafka (EP5).
- * Procesa:
- *  1. pedidos360.monitoreo: Eventos de compras, pagos y transiciones de estado.
- *  2. pedidos360.navegacion: Eventos de navegación (clickstream) para DynamoDB NoSQL y recomendaciones.
- *  3. pedidos360.alertas: Alertas de seguridad y antifraude.
- */
 @Component
 public class EventoConsumer {
-
     private static final Logger log = LoggerFactory.getLogger(EventoConsumer.class);
 
     public static final String TOPICO_MONITOREO = "pedidos360.monitoreo";
@@ -77,6 +69,6 @@ public class EventoConsumer {
 
     @KafkaListener(topics = "${app.kafka.topic-alertas:pedidos360.alertas}", groupId = "ms-alertas-group")
     public void escucharAlertas(ConsumerRecord<String, String> record) {
-        log.warn("🚨 [Kafka Alertas Seguridad] Alerta recibida: {}", record.value());
+        log.warn("[Kafka alertas] Alerta recibida: {}", record.value());
     }
 }

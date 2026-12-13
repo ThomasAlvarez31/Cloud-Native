@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -15,8 +15,7 @@ import { imagenDe, mensajeDeError } from '../../shared/utilidades';
   imports: [CommonModule, FormsModule],
   templateUrl: './catalogo.component.html'
 })
-export class CatalogoComponent implements OnInit {
-
+export class CatalogoComponent implements OnInit, OnDestroy {
   productos: Producto[] = [];
   categorias: string[] = [];
   categoriaSeleccionada: string | null = null;
@@ -27,6 +26,7 @@ export class CatalogoComponent implements OnInit {
   detalle: Producto | null = null;
 
   recomendaciones: Recomendacion[] = [];
+  private temporizador?: number;
 
   constructor(
     private productoService: ProductoService,
@@ -49,6 +49,12 @@ export class CatalogoComponent implements OnInit {
       next: (cats) => (this.categorias = cats),
       error: () => (this.categorias = [])
     });
+
+    this.temporizador = window.setInterval(() => this.cargarRecomendaciones(), 5000);
+  }
+
+  ngOnDestroy(): void {
+    window.clearInterval(this.temporizador);
   }
 
   cargarProductos(): void {
@@ -112,10 +118,6 @@ export class CatalogoComponent implements OnInit {
     });
   }
 
-  /**
-   * Abre el detalle del producto. GET /productos/{id} es también el punto que
-   * publica el evento VER_PRODUCTO en Kafka (clickstream -> DynamoDB).
-   */
   verDetalle(producto: Producto): void {
     const id = producto.id;
     if (!id) return;

@@ -31,8 +31,6 @@ spring:
         jwt:
           issuer-uri: ${AZURE_ISSUER_URI:https://login.microsoftonline.com/9150f81f-b0fc-436d-998d-dcb5cf883d2e/v2.0}
 
-# Prueba local sin Azure (AUTH_BYPASS=true): no se exige JWT.
-# Por defecto false => autenticación completa con Microsoft Entra ID.
 app:
   auth:
     bypass: ${AUTH_BYPASS:false}

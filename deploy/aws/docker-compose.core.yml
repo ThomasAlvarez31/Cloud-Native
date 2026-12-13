@@ -1,0 +1,43 @@
+x-comun: &comun
+  AZURE_ISSUER_URI: ${AZURE_ISSUER_URI}
+  AUTH_BYPASS: ${AUTH_BYPASS:-false}
+
+services:
+  ms-productos:
+    build: ../../ms-productos
+    container_name: ms-productos
+    ports:
+      - "8081:8081"
+    environment:
+      <<: *comun
+      KAFKA_BOOTSTRAP_SERVERS: ${MENSAJERIA_HOST}:9092
+    restart: unless-stopped
+
+  ms-identidad:
+    build: ../../ms-identidad
+    container_name: ms-identidad
+    ports:
+      - "8082:8082"
+    environment:
+      <<: *comun
+    restart: unless-stopped
+
+  ms-carrito:
+    build: ../../ms-carrito
+    container_name: ms-carrito
+    ports:
+      - "8083:8083"
+    environment:
+      <<: *comun
+      RABBITMQ_HOST: ${MENSAJERIA_HOST}
+      PRODUCTOS_SERVICE_URL: http://ms-productos:8081/productos
+      KAFKA_BOOTSTRAP_SERVERS: ${MENSAJERIA_HOST}:9092
+      DB_URL: jdbc:h2:file:/data/pedidos360_carrito
+    volumes:
+      - carrito-data:/data
+    depends_on:
+      - ms-productos
+    restart: unless-stopped
+
+volumes:
+  carrito-data:

@@ -13,13 +13,8 @@ import org.springframework.stereotype.Service;
 import java.util.HashMap;
 import java.util.Map;
 
-/**
- * Servicio encapsulador de la lógica de administración de RabbitMQ (EP3).
- * Encapsula la interacción con AmqpAdmin y RabbitAdmin.
- */
 @Service
 public class RabbitAdminService {
-
     private static final Logger log = LoggerFactory.getLogger(RabbitAdminService.class);
 
     private final RabbitAdmin rabbitAdmin;
@@ -28,9 +23,6 @@ public class RabbitAdminService {
         this.rabbitAdmin = new RabbitAdmin(connectionFactory);
     }
 
-    /**
-     * Declara una cola en RabbitMQ con soporte de DLQ y argumentos opcionales.
-     */
     public boolean crearCola(ColaDto dto) {
         log.info("Creando cola RabbitMQ: {}", dto.nombre());
         QueueBuilder builder = dto.durable() ? QueueBuilder.durable(dto.nombre()) : QueueBuilder.nonDurable(dto.nombre());
@@ -54,17 +46,11 @@ public class RabbitAdminService {
         return true;
     }
 
-    /**
-     * Elimina una cola existente en RabbitMQ.
-     */
     public boolean eliminarCola(String nombreCola) {
         log.info("Eliminando cola RabbitMQ: {}", nombreCola);
         return rabbitAdmin.deleteQueue(nombreCola);
     }
 
-    /**
-     * Declara un exchange de tipo direct, topic, fanout o headers.
-     */
     public boolean crearExchange(ExchangeDto dto) {
         log.info("Creando exchange RabbitMQ: {} de tipo {}", dto.nombre(), dto.tipo());
         Exchange exchange = switch (dto.tipo().toLowerCase()) {
@@ -79,17 +65,11 @@ public class RabbitAdminService {
         return true;
     }
 
-    /**
-     * Elimina un exchange de RabbitMQ.
-     */
     public boolean eliminarExchange(String nombreExchange) {
         log.info("Eliminando exchange RabbitMQ: {}", nombreExchange);
         return rabbitAdmin.deleteExchange(nombreExchange);
     }
 
-    /**
-     * Crea un binding entre una cola y un exchange.
-     */
     public boolean crearBinding(BindingDto dto) {
         log.info("Creando binding: cola {} -> exchange {} con routing key {}",
                 dto.cola(), dto.exchange(), dto.routingKey());
@@ -106,18 +86,12 @@ public class RabbitAdminService {
         return true;
     }
 
-    /**
-     * Elimina un binding específico.
-     */
     public void eliminarBinding(String cola, String exchange, String routingKey) {
         log.info("Eliminando binding: cola {} -> exchange {} con routing key {}", cola, exchange, routingKey);
         Binding binding = new Binding(cola, Binding.DestinationType.QUEUE, exchange, routingKey, null);
         rabbitAdmin.removeBinding(binding);
     }
 
-    /**
-     * Devuelve el estado general o información de conexión de RabbitMQ.
-     */
     public Map<String, Object> obtenerEstado() {
         return Map.of(
                 "estado", "CONECTADO",

@@ -9,12 +9,10 @@ import java.util.List;
 @Entity
 @Table(name = "carritos")
 public class Carrito {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // oid del usuario autenticado (claim del JWT emitido por Azure AD)
     @Column(name = "usuario_id", nullable = false)
     private String usuarioId;
 

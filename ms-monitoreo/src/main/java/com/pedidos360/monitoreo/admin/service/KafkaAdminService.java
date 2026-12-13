@@ -11,14 +11,8 @@ import org.springframework.stereotype.Service;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 
-/**
- * Servicio de administración directa sobre el cluster de Apache Kafka (EP5).
- * Encapsula el AdminClient oficial de Kafka para crear, listar, inspeccionar y eliminar tópicos
- * y grupos de consumidores.
- */
 @Service
 public class KafkaAdminService {
-
     private static final Logger log = LoggerFactory.getLogger(KafkaAdminService.class);
 
     private final String bootstrapServers;
@@ -34,9 +28,6 @@ public class KafkaAdminService {
         return AdminClient.create(props);
     }
 
-    /**
-     * Crea un nuevo tópico con particiones, factor de replicación y parámetros de retención y limpieza.
-     */
     public boolean crearTopico(CrearTopicoDto dto) {
         log.info("Creando tópico Kafka: {} [particiones={}, réplicas={}]",
                 dto.nombre(), dto.particiones(), dto.factorReplicacion());
@@ -69,9 +60,6 @@ public class KafkaAdminService {
         }
     }
 
-    /**
-     * Lista todos los tópicos del cluster con sus detalles (particiones y réplicas).
-     */
     public List<Map<String, Object>> listarTopicos() {
         try (AdminClient admin = crearCliente()) {
             ListTopicsResult result = admin.listTopics(new ListTopicsOptions().listInternal(false));
@@ -109,9 +97,6 @@ public class KafkaAdminService {
         }
     }
 
-    /**
-     * Elimina un tópico del cluster.
-     */
     public boolean eliminarTopico(String nombreTopico) {
         log.info("Eliminando tópico Kafka: {}", nombreTopico);
         try (AdminClient admin = crearCliente()) {
@@ -124,9 +109,6 @@ public class KafkaAdminService {
         }
     }
 
-    /**
-     * Lista los grupos de consumidores registrados en el cluster.
-     */
     public List<Map<String, Object>> listarGruposConsumidores() {
         try (AdminClient admin = crearCliente()) {
             var groups = admin.listConsumerGroups().all().get(10, TimeUnit.SECONDS);

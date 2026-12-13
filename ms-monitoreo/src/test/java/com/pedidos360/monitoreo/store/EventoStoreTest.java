@@ -8,7 +8,6 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 class EventoStoreTest {
-
     private EventoMonitor evento(String tipo, long pedidoId) {
         return new EventoMonitor(tipo, pedidoId, "usuario-1", 1000.0,
                 "CONFIRMADO", "APROBADO", "TARJETA_CREDITO",
@@ -54,7 +53,6 @@ class EventoStoreTest {
         EventoStore.Estadisticas stats = store.estadisticas();
         assertEquals(EventoStore.LIMITE_EN_MEMORIA + 5, stats.totalRecibidos());
         assertEquals(EventoStore.LIMITE_EN_MEMORIA, stats.retenidosEnMemoria());
-        // Se conservan los mas recientes: el primero de la lista es el ultimo evento.
         assertEquals(EventoStore.LIMITE_EN_MEMORIA + 5, store.listar(null).get(0).pedidoId());
     }
 

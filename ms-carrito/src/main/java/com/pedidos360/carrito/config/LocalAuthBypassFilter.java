@@ -16,20 +16,11 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-/**
- * SOLO PARA PRUEBAS LOCALES (app.auth.bypass=true).
- * Si no llega ningun token, inyecta un JWT sintetico con los claims de un
- * "Usuario Local" para que los controllers con @AuthenticationPrincipal Jwt
- * (obtenerCarrito, agregarItem, checkout, listarPedidos) funcionen sin Azure.
- */
 public class LocalAuthBypassFilter extends OncePerRequestFilter {
-
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
-        // OJO: AnonymousAuthenticationFilter (anterior en la cadena) ya deja una
-        // autenticacion anonima, por eso NO basta comprobar == null: solo se
-        // inyecta el JWT sintetico si aun no hay uno real de Azure.
+        // El filtro anónimo de Spring ya deja una autenticación, así que no basta con comprobar null.
         Authentication actual = SecurityContextHolder.getContext().getAuthentication();
         if (!(actual instanceof JwtAuthenticationToken)) {
             Instant ahora = Instant.now();

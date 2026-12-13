@@ -15,24 +15,16 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 @Configuration
 public class SecurityConfig {
-
-    /**
-     * Prueba local sin Azure: AUTH_BYPASS=true (via .env/docker-compose) permite
-     * llamar a la API sin JWT. Por defecto false => autenticación completa.
-     */
     @Value("${app.auth.bypass:false}")
     private boolean bypass;
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-            // CORS: permite al frontend (otro origen) llamar a esta API
             .cors(Customizer.withDefaults())
             .csrf(csrf -> csrf.disable());
 
         if (bypass) {
-            // SOLO PRUEBA LOCAL: acceso abierto + JWT sintetico para los controllers
-            // que reciben @AuthenticationPrincipal Jwt (checkout, carrito, pedidos).
             http.authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
                 .addFilterBefore(new LocalAuthBypassFilter(), AuthorizationFilter.class);
         } else {
@@ -47,12 +39,6 @@ public class SecurityConfig {
         return http.build();
     }
 
-    /**
-     * Origenes permitidos para el frontend:
-     *  - http://localhost:4200 -> `npm start` (ng serve) en local
-     *  - http://localhost      -> contenedor Docker del frontend (nginx, puerto 80)
-     * Si se despliega en otro host (p. ej. EC2), anadir su origen aqui.
-     */
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();

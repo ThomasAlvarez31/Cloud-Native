@@ -10,12 +10,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
-/**
- * Pruebas de la regla antifraude: una misma tarjeta no puede repetirse más de
- * 3 veces en 10 segundos (el 4.º intento se bloquea y registra la alerta).
- */
 class AntifraudeServiceTest {
-
     private AlertaFraudeRepository alertaRepository;
     private AntifraudeService antifraudeService;
 
@@ -70,5 +65,18 @@ class AntifraudeServiceTest {
     void enmascararTarjetaDeberiaMostrarSoloLosUltimosCuatroDigitos() {
         assertEquals("**** **** **** 4444", AntifraudeService.enmascararTarjeta(TARJETA));
         assertEquals("****", AntifraudeService.enmascararTarjeta(null));
+    }
+
+    @Test
+    void despuesDeUnFraudeSeBloqueanTodosLosPagos() {
+        assertDoesNotThrow(() -> antifraudeService.verificarBloqueo());
+
+        for (long i = 1; i <= 3; i++) {
+            antifraudeService.verificarTransaccion(TARJETA, "u1", i, 1000.0);
+        }
+        assertThrows(TransaccionFraudeException.class,
+                () -> antifraudeService.verificarTransaccion(TARJETA, "u1", 4L, 1000.0));
+
+        assertThrows(TransaccionFraudeException.class, () -> antifraudeService.verificarBloqueo());
     }
 }

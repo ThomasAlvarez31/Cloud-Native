@@ -1,8 +1,5 @@
 package com.pedidos360.carrito.model;
 
-/**
- * Estado del pago de un pedido.
- */
 public enum EstadoPago {
     PENDIENTE,
     APROBADO,

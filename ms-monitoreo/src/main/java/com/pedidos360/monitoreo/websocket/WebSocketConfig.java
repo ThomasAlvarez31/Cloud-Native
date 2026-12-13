@@ -5,13 +5,9 @@ import org.springframework.web.socket.config.annotation.EnableWebSocket;
 import org.springframework.web.socket.config.annotation.WebSocketConfigurer;
 import org.springframework.web.socket.config.annotation.WebSocketHandlerRegistry;
 
-/**
- * Configuración de WebSockets para métricas analíticas en tiempo real (+3 puntos extra).
- */
 @Configuration
 @EnableWebSocket
 public class WebSocketConfig implements WebSocketConfigurer {
-
     private final MetricasWebSocketHandler metricasWebSocketHandler;
 
     public WebSocketConfig(MetricasWebSocketHandler metricasWebSocketHandler) {

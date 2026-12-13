@@ -20,7 +20,6 @@ import { IMAGEN_POR_DEFECTO, mensajeDeError } from '../../shared/utilidades';
   templateUrl: './pedidos.component.html'
 })
 export class PedidosComponent implements OnInit {
-
   pedidos: Pedido[] = [];
   cargando = false;
   error: string | null = null;

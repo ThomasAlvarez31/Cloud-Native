@@ -10,13 +10,9 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Controlador REST para la administración de Apache Kafka (EP5).
- */
 @RestController
 @RequestMapping("/admin/kafka")
 public class KafkaAdminController {
-
     private final KafkaAdminService kafkaAdminService;
 
     public KafkaAdminController(KafkaAdminService kafkaAdminService) {

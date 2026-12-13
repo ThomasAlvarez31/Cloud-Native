@@ -36,23 +36,8 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-/**
- * Persistencia NoSQL real en Amazon DynamoDB (+2 puntos extra).
- *
- * Usa el SDK oficial de AWS (software.amazon.awssdk:dynamodb). En local apunta
- * a DynamoDB Local (contenedor `dynamodb-local`, puerto 8000); en AWS usa el
- * endpoint y las credenciales del entorno (variables AWS_* / rol IAM).
- *
- * Tabla: pedidos360_navegacion
- *   PK usuarioId (S) + SK eventoId (S) -> historial de clickstream por usuario.
- *
- * Resiliencia: si DynamoDB no está disponible, se mantiene una copia en
- * memoria para que el dashboard y las recomendaciones sigan funcionando
- * (el servicio nunca se cae por la base NoSQL).
- */
 @Service
 public class DynamoDBService {
-
     private static final Logger log = LoggerFactory.getLogger(DynamoDBService.class);
 
     private static final String TABLA = "pedidos360_navegacion";
@@ -71,14 +56,11 @@ public class DynamoDBService {
     @Value("${app.dynamodb.enabled:true}")
     private boolean habilitado;
 
-    /** Copia en memoria (fallback / caché de lectura). */
     private final Map<String, List<EventoNavegacion>> eventosPorUsuario = new ConcurrentHashMap<>();
 
     private volatile DynamoDbClient cliente;
     private volatile boolean tablaLista = false;
     private volatile boolean disponible = false;
-
-    // ---------------------------------------------------------------- escritura
 
     public void guardarEventoNavegacion(EventoNavegacion evento) {
         if (evento == null) return;
@@ -106,8 +88,6 @@ public class DynamoDBService {
         }
     }
 
-    // ------------------------------------------------------------------ lectura
-
     public List<EventoNavegacion> obtenerHistorialUsuario(String usuarioId) {
         if (usuarioId == null) return Collections.emptyList();
 
@@ -121,7 +101,8 @@ public class DynamoDBService {
                     .tableName(tabla)
                     .keyConditionExpression(ATTR_USUARIO + " = :u")
                     .expressionAttributeValues(Map.of(":u", AttributeValue.fromS(usuarioId)))
-                    .scanIndexForward(false) // más reciente primero
+                    // Más reciente primero
+                    .scanIndexForward(false)
                     .limit(50)
                     .build());
 
@@ -187,8 +168,6 @@ public class DynamoDBService {
         return eventosPorUsuario.values().stream().mapToInt(List::size).sum();
     }
 
-    // ------------------------------------------------------- cliente y tabla
-
     private DynamoDbClient cliente() {
         if (!habilitado) return null;
         if (cliente != null) return cliente;
@@ -232,7 +211,6 @@ public class DynamoDBService {
                 disponible = true;
                 return;
             } catch (ResourceNotFoundException e) {
-                // se crea abajo
             } catch (Exception e) {
                 throw new IllegalStateException("DynamoDB no disponible: " + e.getMessage(), e);
             }
@@ -264,7 +242,6 @@ public class DynamoDBService {
         }
     }
 
-    /** Elimina la tabla (útil para reiniciar la demo). */
     public void reiniciarTabla() {
         DynamoDbClient db = cliente();
         eventosPorUsuario.clear();
@@ -281,8 +258,6 @@ public class DynamoDBService {
     public boolean isDisponible() {
         return disponible;
     }
-
-    // -------------------------------------------------------------- mapeos
 
     private String usuarioId(EventoNavegacion evento) {
         return evento.usuarioId() == null || evento.usuarioId().isBlank() ? "anonimo" : evento.usuarioId();

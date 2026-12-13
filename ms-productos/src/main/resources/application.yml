@@ -44,6 +44,5 @@ app:
   catalogo:
     seed: ${CATALOGO_SEED:true}
 
-  # Nombres de los tópicos Kafka (EP5)
   kafka:
     topic-navegacion: ${KAFKA_TOPIC_NAVEGACION:pedidos360.navegacion}

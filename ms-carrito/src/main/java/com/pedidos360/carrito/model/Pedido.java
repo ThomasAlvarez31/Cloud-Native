@@ -6,18 +6,9 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Snapshot de una compra, generado a partir de un Carrito en el checkout.
- * Se guarda por separado del carrito para no perder el historial de compras
- * aunque el carrito de origen siga cambiando.
- *
- * Guarda ademas el metodo de pago, el estado del pedido y el estado del pago
- * (simulado), de modo que el historial conserve como se pago cada compra.
- */
 @Entity
 @Table(name = "pedidos")
 public class Pedido {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -32,15 +23,10 @@ public class Pedido {
     @Column(nullable = false)
     private EstadoPedido estado = EstadoPedido.PENDIENTE_PAGO;
 
-    /**
-     * Estado del pago simulado. Nullable por compatibilidad con pedidos
-     * antiguos creados antes de incorporar la etapa de pago.
-     */
     @Enumerated(EnumType.STRING)
     @Column(name = "estado_pago")
     private EstadoPago estadoPago = EstadoPago.PENDIENTE;
 
-    /** Metodo de pago elegido en el checkout (nullable por pedidos antiguos). */
     @Enumerated(EnumType.STRING)
     @Column(name = "metodo_pago")
     private MetodoPago metodoPago;
@@ -90,7 +76,6 @@ public class Pedido {
         this.estado = estado;
     }
 
-    /** Devuelve PENDIENTE para los pedidos creados antes de esta funcionalidad. */
     public EstadoPago getEstadoPago() {
         return estadoPago == null ? EstadoPago.PENDIENTE : estadoPago;
     }
@@ -128,7 +113,6 @@ public class Pedido {
         this.items.add(item);
     }
 
-    /** Solo un pedido pendiente de pago puede recibir un intento de pago. */
     public boolean admitePago() {
         return getEstadoPago() == EstadoPago.PENDIENTE;
     }

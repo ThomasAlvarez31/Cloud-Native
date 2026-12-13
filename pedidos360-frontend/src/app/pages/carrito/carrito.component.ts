@@ -13,7 +13,6 @@ import { IMAGEN_POR_DEFECTO, mensajeDeError } from '../../shared/utilidades';
   templateUrl: './carrito.component.html'
 })
 export class CarritoComponent implements OnInit {
-
   carrito: Carrito | null = null;
   cargando = false;
   error: string | null = null;

@@ -9,20 +9,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 
-/**
- * Cliente HTTP hacia ms-productos.
- *
- * Se usa para NO confiar en los precios que envia el frontend: al agregar un
- * producto al carrito y al confirmar la compra se toma el precio y el stock
- * que tiene el microservicio de catalogo, que es la fuente de verdad.
- *
- * Configuracion: app.productos.url (variable de entorno PRODUCTOS_SERVICE_URL).
- *   local:  http://localhost:8081/productos
- *   docker: http://ms-productos:8081/productos
- */
 @Component
 public class ProductoClient {
-
     private static final Logger log = LoggerFactory.getLogger(ProductoClient.class);
 
     private final RestTemplate rest;
@@ -36,12 +24,6 @@ public class ProductoClient {
         this.rest = new RestTemplate(factory);
     }
 
-    /**
-     * Devuelve el producto si ms-productos responde.
-     *
-     * @throws java.util.NoSuchElementException si el producto no existe (404).
-     * @throws IllegalStateException si ms-productos no responde (caido o sin red).
-     */
     public ProductoInfo buscarProducto(Long productoId) {
         if (productoId == null) {
             throw new IllegalArgumentException("Debe indicar un producto");
@@ -61,11 +43,9 @@ public class ProductoClient {
         }
     }
 
-    /** Subconjunto de campos de ms-productos que necesita el carrito. */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record ProductoInfo(Long id, String nombre, String categoria, Double precio, Integer stock,
                                String imagenUrl) {
-
         public boolean conStockDisponible(int cantidadDeseada) {
             return stock == null || stock >= cantidadDeseada;
         }

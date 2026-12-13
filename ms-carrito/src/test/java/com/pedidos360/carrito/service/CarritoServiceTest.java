@@ -21,7 +21,6 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class CarritoServiceTest {
-
     private static final String USUARIO = "user-1";
 
     @Mock
@@ -43,8 +42,6 @@ class CarritoServiceTest {
         return new ProductoClient.ProductoInfo(10L, "Pizza", "Pizzas", precio, stock, null);
     }
 
-    // ------------------------------------------------------------- agregarItem
-
     @Test
     void agregarItem_deberiaUsarElPrecioDelCatalogoYNoElDelFrontend() {
         when(carritoRepository.findByUsuarioIdAndEstado(USUARIO, EstadoCarrito.ACTIVO))
@@ -52,7 +49,6 @@ class CarritoServiceTest {
         when(carritoRepository.save(any(Carrito.class))).thenAnswer(inv -> inv.getArgument(0));
         when(productoClient.buscarProducto(10L)).thenReturn(producto(9990.0, 10));
 
-        // El navegador manda precio=1.0 a proposito: no debe usarlo.
         AgregarItemRequest request = new AgregarItemRequest(10L, "Nombre falso", 1.0, 2);
         Carrito resultado = carritoService.agregarItem(USUARIO, request);
 
@@ -108,8 +104,6 @@ class CarritoServiceTest {
                 () -> carritoService.agregarItem(USUARIO, new AgregarItemRequest(10L, "x", 1.0, 1)));
     }
 
-    // ------------------------------------------------------- actualizarCantidad
-
     @Test
     void actualizarCantidad_deberiaActualizarElItem_siStockAlcanza() {
         Carrito carrito = new Carrito(USUARIO);
@@ -132,8 +126,6 @@ class CarritoServiceTest {
         assertThrows(IllegalArgumentException.class,
                 () -> carritoService.actualizarCantidad(USUARIO, 77L, 0));
     }
-
-    // ---------------------------------------------------------------- checkout
 
     @Test
     void checkout_deberiaLanzarExcepcion_siCarritoEstaVacio() {
@@ -165,8 +157,6 @@ class CarritoServiceTest {
         assertEquals(MetodoPago.TARJETA_DEBITO, pedido.getMetodoPago());
         assertEquals(EstadoCarrito.FINALIZADO, carrito.getEstado());
     }
-
-    // -------------------------------------------------- resultado de pago (evento)
 
     @Test
     void actualizarEstadoPago_deberiaMarcarPedidoComoPagado_siPagoAprobado() {
@@ -236,8 +226,6 @@ class CarritoServiceTest {
                 () -> carritoService.actualizarEstadoPago(99L, EstadoPago.APROBADO));
     }
 
-    // --------------------------------------------------------------- seguridad
-
     @Test
     void obtenerPedido_deberiaImpedirVerPedidosDeOtroUsuario() {
         Pedido pedido = pedidoPendiente(8L);
@@ -263,8 +251,6 @@ class CarritoServiceTest {
         assertEquals(9L, carritoService.obtenerPedido(USUARIO, 9L).getId());
     }
 
-    // -------------------------------------------------------- actualizarEstado
-
     @Test
     void actualizarEstado_deberiaAvanzar_siElPedidoEstaPagado() {
         Pedido pedido = pedidoPagado(11L);
@@ -278,7 +264,6 @@ class CarritoServiceTest {
 
     @Test
     void actualizarEstado_deberiaRechazarTransicionesNoPermitidas() {
-        // Un pedido pendiente de pago no puede saltar directamente a "enviado".
         Pedido pedido = pedidoPendiente(12L);
         when(pedidoRepository.findById(12L)).thenReturn(Optional.of(pedido));
 

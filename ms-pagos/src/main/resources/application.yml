@@ -25,14 +25,12 @@ spring:
       enabled: true
       path: /h2-console
 
-  # RabbitMQ: el resultado del pago se publica como evento (sin proxy HTTP)
   rabbitmq:
     host: ${RABBITMQ_HOST:localhost}
     port: ${RABBITMQ_PORT:5672}
     username: ${RABBITMQ_USERNAME:guest}
     password: ${RABBITMQ_PASSWORD:guest}
 
-  # Kafka: alertas de fraude en el tópico pedidos360.alertas (EP5)
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
     producer:
@@ -45,20 +43,23 @@ spring:
         jwt:
           issuer-uri: ${AZURE_ISSUER_URI:https://login.microsoftonline.com/9150f81f-b0fc-436d-998d-dcb5cf883d2e/v2.0}
 
-# Prueba local sin Azure (AUTH_BYPASS=true): no se exige JWT.
-# Por defecto false => autenticacion completa con Microsoft Entra ID.
 app:
   auth:
     bypass: ${AUTH_BYPASS:false}
 
-  # Nombres centralizados de RabbitMQ (EP3)
   rabbitmq:
     exchange: ${RABBITMQ_EXCHANGE:pedidos360.exchange}
     queue-pago-resultado: ${RABBITMQ_QUEUE_PAGO_RESULTADO:pedidos360.pagos.resultado}
     queue-pago-resultado-dlq: ${RABBITMQ_QUEUE_PAGO_RESULTADO_DLQ:pedidos360.pagos.resultado.dlq}
     routing-key-pago-resultado: ${RABBITMQ_ROUTING_KEY_PAGO_RESULTADO:pedidos360.pagos.resultado.routing}
 
-  # Tópico Kafka de alertas de seguridad (EP5)
   kafka:
     topic-alertas: ${KAFKA_TOPIC_ALERTAS:pedidos360.alertas}
 
+  webpay:
+    base-url: ${WEBPAY_BASE_URL:https://webpay3gint.transbank.cl}
+    commerce-code: ${WEBPAY_COMMERCE_CODE:597055555532}
+    api-key: ${WEBPAY_API_KEY:579B532A7440BB0C9079DED94D31EA1615BACEB56610332264630D42D0A36B1C}
+
+  antifraude:
+    bloqueo-segundos: ${ANTIFRAUDE_BLOQUEO_SEGUNDOS:600}

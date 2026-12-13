@@ -9,17 +9,8 @@ export interface Toast {
   texto: string;
 }
 
-/**
- * Notificaciones visuales inmediatas de la interfaz (agregar al carrito,
- * compra confirmada, pago aprobado/rechazado, errores del checkout).
- *
- * IMPORTANTE: son mensajes en pantalla, no un sistema persistente de
- * notificaciones. El historial se conserva solo mientras la pestana esta
- * abierta y alimenta la campana de notificaciones de la barra superior.
- */
 @Injectable({ providedIn: 'root' })
 export class ToastService {
-
   private contador = 0;
   private readonly historial: Toast[] = [];
   private readonly toasts$ = new BehaviorSubject<Toast[]>([]);

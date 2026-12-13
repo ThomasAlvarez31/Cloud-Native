@@ -2,7 +2,6 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Toast, ToastService } from '../services/toast.service';
 
-/** Contenedor global de notificaciones visuales (mensajes temporales). */
 @Component({
   selector: 'app-toast-container',
   standalone: true,
@@ -18,7 +17,6 @@ import { Toast, ToastService } from '../services/toast.service';
   `
 })
 export class ToastContainerComponent {
-
   toasts: Toast[] = [];
 
   constructor(private toastService: ToastService) {

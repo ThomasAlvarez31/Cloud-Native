@@ -14,23 +14,16 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 @Configuration
 public class SecurityConfig {
-
-    /**
-     * Prueba local sin Azure: AUTH_BYPASS=true (via .env/docker-compose) permite
-     * llamar a la API sin JWT. Por defecto false => autenticación completa.
-     */
     @Value("${app.auth.bypass:false}")
     private boolean bypass;
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-            // CORS: permite llamadas desde un navegador (otro origen)
             .cors(Customizer.withDefaults())
             .csrf(csrf -> csrf.disable());
 
         if (bypass) {
-            // SOLO PRUEBA LOCAL: acceso abierto, sin JWT de Azure.
             http.authorizeHttpRequests(auth -> auth.anyRequest().permitAll());
         } else {
             http.authorizeHttpRequests(auth -> auth.anyRequest().authenticated())

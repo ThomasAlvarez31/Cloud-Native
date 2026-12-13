@@ -12,7 +12,6 @@ import java.util.stream.Collectors;
 
 @Service
 public class ProductoService {
-
     private final ProductoRepository productoRepository;
 
     public ProductoService(ProductoRepository productoRepository) {
@@ -23,15 +22,6 @@ public class ProductoService {
         return productoRepository.findAll();
     }
 
-    /**
-     * Busqueda combinada: acepta nombre, categoria, o ambos a la vez.
-     * Si no se envia ningun filtro se devuelve el catalogo completo.
-     *
-     * El filtro se aplica en memoria con texto normalizado (sin acentos y en
-     * minusculas) para que "tecnologia" encuentre "Tecnologia" y "inalambrico"
-     * encuentre "inalambrico". El catalogo es pequeño y esta en H2 en memoria,
-     * por lo que es más simple y portable que traducir la normalizacion a SQL.
-     */
     public List<Producto> buscar(String nombre, String categoria) {
         boolean hayNombre = nombre != null && !nombre.isBlank();
         boolean hayCategoria = categoria != null && !categoria.isBlank();
@@ -61,7 +51,6 @@ public class ProductoService {
                 .collect(Collectors.toList());
     }
 
-    /** Minusculas + sin acentos, para comparar textos del catalogo. */
     private static String normalizar(String texto) {
         if (texto == null) {
             return "";
@@ -71,7 +60,6 @@ public class ProductoService {
                 .toLowerCase(Locale.ROOT);
     }
 
-    /** Categorias distintas existentes, para los filtros del frontend. */
     public List<String> listarCategorias() {
         return productoRepository.findCategorias();
     }

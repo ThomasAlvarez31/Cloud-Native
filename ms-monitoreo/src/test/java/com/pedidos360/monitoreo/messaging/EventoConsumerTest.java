@@ -13,7 +13,6 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
 
 class EventoConsumerTest {
-
     private EventoStore store;
     private EventoConsumer consumer;
 

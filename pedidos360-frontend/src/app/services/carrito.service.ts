@@ -7,10 +7,8 @@ import { MetodoPago, Pedido } from '../models/pedido.model';
 
 @Injectable({ providedIn: 'root' })
 export class CarritoService {
-
   private readonly baseUrl = environment.apiCarritoUrl;
 
-  /** Numero de unidades en el carrito, para el contador de la barra superior. */
   private readonly cantidad$ = new BehaviorSubject<number>(0);
   readonly cantidadCarrito = this.cantidad$.asObservable();
 
@@ -36,16 +34,11 @@ export class CarritoService {
       .pipe(tap((c) => this.actualizarContador(c)));
   }
 
-  /**
-   * Paso 1 del checkout: crea el pedido (queda PENDIENTE DE PAGO) y vacia el
-   * carrito. El pago se procesa en `pagar`.
-   */
   checkout(metodoPago: MetodoPago): Observable<Pedido> {
     return this.http.post<Pedido>(`${this.baseUrl}/carrito/checkout`, { metodoPago })
       .pipe(tap(() => this.cantidad$.next(0)));
   }
 
-  /** Paso 2: pago SIMULADO (aprobar o rechazar el pedido creado). */
   pagar(pedidoId: number, simularRechazo = false): Observable<Pedido> {
     return this.http.post<Pedido>(`${this.baseUrl}/pedidos/${pedidoId}/pago`, { simularRechazo });
   }

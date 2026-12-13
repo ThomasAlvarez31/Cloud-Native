@@ -17,7 +17,6 @@ import { Toast, ToastService } from '../../services/toast.service';
   templateUrl: './navbar.component.html'
 })
 export class NavbarComponent implements OnInit, OnDestroy {
-
   isAutenticado = false;
   nombreUsuario: string | null = null;
   cantidadCarrito = 0;
@@ -47,10 +46,8 @@ export class NavbarComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe((lista) => (this.notificaciones = lista));
 
-    // Contador inicial del carrito (desde ahi se actualiza solo con cada operacion).
     this.cargarCantidad();
 
-    // SOLO PRUEBA LOCAL (authBypass): no se suscribe a eventos de MSAL.
     if (environment.authBypass) {
       return;
     }

@@ -15,14 +15,8 @@ import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 
-/**
- * Consumidor de correos asíncronos con RabbitMQ (EP3).
- * Implementa confirmación manual explícita (ACK/NACK) y desvío a DLQ ante fallas.
- * Aislado completamente de la lógica de configuración y de negocio.
- */
 @Component
 public class EmailListener {
-
     private static final Logger log = LoggerFactory.getLogger(EmailListener.class);
 
     private final ObjectMapper objectMapper;
@@ -33,9 +27,6 @@ public class EmailListener {
         this.emailService = emailService;
     }
 
-    /**
-     * Procesa mensajes de la cola con ACK/NACK explícito.
-     */
     @RabbitListener(queues = "${app.rabbitmq.queue-email:pedidos360.emails}")
     public void recibirMensaje(Message message,
                                Channel channel,
@@ -46,22 +37,19 @@ public class EmailListener {
             log.info("Procesando mensaje RabbitMQ [tag={}, tipo={}, destino={}]",
                     deliveryTag, mensaje.tipo(), mensaje.destino());
 
-            // Enviar correo (HTML o Texto)
             if (EmailService.esHtml(mensaje.cuerpo())) {
                 emailService.enviarHtml(mensaje.destino(), mensaje.asunto(), mensaje.cuerpo());
             } else {
                 emailService.enviarCorreo(mensaje.destino(), mensaje.asunto(), mensaje.cuerpo());
             }
 
-            // Confirmación explícita (ACK)
             channel.basicAck(deliveryTag, false);
             log.info("ACK explícito enviado exitosamente para deliveryTag={}", deliveryTag);
-
         } catch (Exception e) {
             log.error("Fallo al procesar correo (deliveryTag={}): {}. Enviando NACK y derivando a DLQ.",
                     deliveryTag, e.getMessage(), e);
 
-            // NACK explícito: requeue=false provoca que RabbitMQ transfiera el mensaje a la DLQ
+            // Sin reencolar: el mensaje fallido termina en la DLQ.
             channel.basicNack(deliveryTag, false, false);
         }
     }

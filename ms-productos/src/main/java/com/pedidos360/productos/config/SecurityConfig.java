@@ -15,7 +15,6 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 @Configuration
 public class SecurityConfig {
-
     @Value("${app.auth.bypass:false}")
     private boolean bypass;
 

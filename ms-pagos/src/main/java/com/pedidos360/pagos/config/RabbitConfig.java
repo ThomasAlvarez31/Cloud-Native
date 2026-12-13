@@ -11,16 +11,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/**
- * Configuración centralizada de RabbitMQ para ms-pagos (EP3).
- *
- * ms-pagos actúa como PRODUCTOR del resultado del pago: publica en el
- * exchange directo y ms-carrito lo consume desde la cola
- * pedidos360.pagos.resultado. No hay llamadas HTTP entre los dos servicios.
- */
 @Configuration
 public class RabbitConfig {
-
     @Value("${app.rabbitmq.exchange:pedidos360.exchange}")
     private String exchangeName;
 
